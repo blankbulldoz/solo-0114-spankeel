@@ -2,8 +2,9 @@ const number = value => value.toLocaleString('zh-CN');
 
 export function drawLayout(layout) {
   const map = document.querySelector('#map');
-  const ranges = [...layout.gaps.map(gap => ({...gap, phase:'free'})), ...layout.extents];
-  const description = {free:'可用', held:'暂留', committed:'已确认'};
+  const ranges = [...layout.gaps.map(gap => ({...gap, phase:'free'})),
+    ...(layout.isolated || []).map(segment => ({...segment, phase:'isolated'})), ...layout.extents];
+  const description = {free:'可用', held:'暂留', committed:'已确认', isolated:'隔离'};
   map.replaceChildren(...ranges.sort((a,b) => a.lo - b.lo).map(range => {
     const segment = document.createElement('span');
     segment.className = range.phase;

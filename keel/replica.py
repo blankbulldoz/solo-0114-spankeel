@@ -1,4 +1,4 @@
-from . import extent_store, journal
+from . import extent_store, journal, maintenance
 from .config import opposite
 from .db import databases
 from .identity import digest
@@ -21,4 +21,5 @@ def apply(event):
         if sequence != tip['sequence'] + 1 or tip['digest'] != event['parent']:
             raise ValueError(f'{pool} {sequence}: missing or divergent predecessor')
         extent_store.apply(conn, pool, event['receipt']['changes'])
+        maintenance.apply(conn, pool, event['receipt'].get('maintenance'))
         journal.append(conn, event, replica=True)

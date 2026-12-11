@@ -30,4 +30,22 @@ CREATE TABLE IF NOT EXISTS journal (
     UNIQUE (pool, request)
 );
 CREATE INDEX IF NOT EXISTS journal_outbox ON journal(pool, sequence) WHERE NOT sent;
+CREATE TABLE IF NOT EXISTS faults (
+    pool TEXT NOT NULL REFERENCES tips(pool),
+    fault TEXT NOT NULL,
+    lo BIGINT NOT NULL,
+    hi BIGINT NOT NULL CHECK (hi > lo AND lo >= 0),
+    recorded_ms BIGINT NOT NULL,
+    PRIMARY KEY (pool, fault)
+);
+CREATE TABLE IF NOT EXISTS fault_releases (
+    pool TEXT NOT NULL REFERENCES tips(pool),
+    fault TEXT NOT NULL,
+    retest TEXT NOT NULL,
+    lo BIGINT NOT NULL,
+    hi BIGINT NOT NULL CHECK (hi > lo AND lo >= 0),
+    collected_ms BIGINT NOT NULL,
+    PRIMARY KEY (pool, fault, retest, lo, hi),
+    FOREIGN KEY (pool, fault) REFERENCES faults(pool, fault)
+);
 INSERT INTO tips(pool) VALUES ('shelf'), ('deep') ON CONFLICT DO NOTHING;

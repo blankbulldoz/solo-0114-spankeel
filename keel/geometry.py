@@ -28,3 +28,20 @@ def gaps(extents, capacity):
         cursor = hi
     if cursor < capacity:
         yield Gap(cursor, capacity)
+
+
+def subtract(spans, blocked):
+    for span in spans:
+        cursor = span.lo
+        for cut in blocked:
+            if cut.hi <= cursor:
+                continue
+            if cut.lo >= span.hi:
+                break
+            if cut.lo > cursor:
+                yield Gap(cursor, min(cut.lo, span.hi))
+            cursor = max(cursor, cut.hi)
+            if cursor >= span.hi:
+                break
+        if cursor < span.hi:
+            yield Gap(cursor, span.hi)

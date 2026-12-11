@@ -2,9 +2,9 @@ import time
 from uuid import uuid4
 
 from .errors import Rejected
-from .geometry import gaps
+from .geometry import gaps, subtract
 from .placement import choose
-from . import extent_store
+from . import extent_store, maintenance
 
 
 def clock_ms():
@@ -12,7 +12,9 @@ def clock_ms():
 
 
 def reserve(conn, state, payload, now):
-    available = gaps(extent_store.live(conn, state['pool']), state['capacity'])
+    pool = state['pool']
+    spans = gaps(extent_store.live(conn, pool), state['capacity'])
+    available = list(subtract(spans, maintenance.isolated(conn, pool)))
     lo, hi = choose(available, payload['length'], payload['alignment'], state['policy'])
     return [{'grip': uuid4().hex, 'owner': payload['owner'], 'lo': lo, 'hi': hi,
              'deadline': now + payload['hold_seconds'] * 1000, 'alignment': payload['alignment'],
