@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "language": "Python",
+  "frontend": "HTML, CSS, JavaScript",
+  "project_shape": "fullstack",
+  "source_extensions": [
+    ".py",
+    ".html",
+    ".css",
+    ".js",
+    ".sql"
+  ],
+  "testing": "deferred",
+  "build_command": "python3 -m compileall -q keel && docker compose config --quiet && docker compose up -d --build --wait --wait-timeout 45 gateway mirror",
+  "workflow_checks": [
+    {
+      "workflow_id": "reserve",
+      "command": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal lifecycle"
+    },
+    {
+      "workflow_id": "confirm",
+      "command": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal lifecycle"
+    },
+    {
+      "workflow_id": "release",
+      "command": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal lifecycle"
+    },
+    {
+      "workflow_id": "sweep",
+      "command": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal lifecycle"
+    },
+    {
+      "workflow_id": "cancel",
+      "command": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal lifecycle"
+    },
+    {
+      "workflow_id": "receipt",
+      "command": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal traffic"
+    },
+    {
+      "workflow_id": "switch",
+      "command": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal traffic"
+    },
+    {
+      "workflow_id": "compare",
+      "command": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal traffic"
+    },
+    {
+      "workflow_id": "settings",
+      "command": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal placement"
+    },
+    {
+      "workflow_id": "replay",
+      "command": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal traffic"
+    },
+    {
+      "workflow_id": "evidence",
+      "command": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal traffic"
+    },
+    {
+      "workflow_id": "parallel",
+      "command": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal traffic"
+    },
+    {
+      "workflow_id": "layout",
+      "command": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal lifecycle"
+    }
+  ]
+}

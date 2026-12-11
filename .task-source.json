@@ -1,0 +1,2547 @@
+{
+  "task_source_schema_version": 1,
+  "cc_feedback_profile": "cc-feedback-2611",
+  "project_domain": "系统与存储",
+  "project_subdirection": "多容器真并发在线切流",
+  "supported_task_types": [
+    "功能开发",
+    "代码重构",
+    "功能优化",
+    "依赖升级与迁移",
+    "质量保障",
+    "项目维护",
+    "技术讨论",
+    "问题排查与诊断",
+    "部署运维",
+    "泛Agent需求"
+  ],
+  "type_coverage": {
+    "功能开发": {
+      "status": "supported",
+      "reason": "区段选择、持有转换和这两者的持久复制支持发展新的联合预留及介质管制。",
+      "source_anchors": [
+        "keel/placement.py",
+        "keel/lease.py",
+        "keel/replica.py"
+      ]
+    },
+    "Bugfix": {
+      "status": "no_verified_defect",
+      "reason": "最终冻结版本在声明的容器工作流及边界用例中无已核实契约违背。",
+      "source_anchors": [
+        "PROJECT_SPEC.md",
+        "keel/rehearsal.py"
+      ]
+    },
+    "代码重构": {
+      "status": "supported",
+      "reason": "区段事件同时被源站事务、镜像落地和独立复验消费，可重整编码边界并验证历史兼容。",
+      "source_anchors": [
+        "keel/journal.py",
+        "keel/replica.py",
+        "keel/evidence.py"
+      ]
+    },
+    "功能优化": {
+      "status": "supported",
+      "reason": "申请、确认归还和换站动作均有稳定入口，可演进入场条件或操作决议。",
+      "source_anchors": [
+        "keel/data_routes.py",
+        "keel/settings.py",
+        "keel/handoff.py"
+      ]
+    },
+    "依赖升级与迁移": {
+      "status": "supported",
+      "reason": "站点实际持久化区段两端列，滚动换存储表示要兼顾多站派送与历史确认。",
+      "source_anchors": [
+        "sql/storage.sql",
+        "keel/extent_store.py",
+        "keel/journal.py"
+      ]
+    },
+    "质量保障": {
+      "status": "supported",
+      "reason": "独立客户端、两台副本和直播切换具备可比较的时序与范围证据。",
+      "source_anchors": [
+        "keel/traffic.py",
+        "keel/evidence.py",
+        "keel/replica.py"
+      ]
+    },
+    "项目维护": {
+      "status": "supported",
+      "reason": "暂缓、积压和反向交接均有状态与操作记录，适合交接处置说明并用两站实际演练复核。",
+      "source_anchors": [
+        "README.md",
+        "keel/settings.py",
+        "keel/handoff.py"
+      ]
+    },
+    "技术讨论": {
+      "status": "supported",
+      "reason": "当前对齐放置与路由互斥形成资源利用和等待时间的量化取舍。",
+      "source_anchors": [
+        "keel/geometry.py",
+        "keel/placement.py",
+        "keel/handoff.py"
+      ]
+    },
+    "问题排查与诊断": {
+      "status": "supported",
+      "reason": "事件链、空间摘要和两个池流量可以追查延迟来自复制或池互斥，能复演可解释积压。",
+      "source_anchors": [
+        "keel/comparison.py",
+        "keel/traffic.py",
+        "keel/mirror.py"
+      ]
+    },
+    "部署运维": {
+      "status": "supported",
+      "reason": "独立命名卷、队列确认和健康检查支撑部署拓扑与在线回切演练。",
+      "source_anchors": [
+        "compose.yaml",
+        "keel/mirror.py",
+        "keel/handoff.py"
+      ]
+    },
+    "泛Agent需求": {
+      "status": "supported",
+      "reason": "按活动区段、策略和真实容量记录为具体维护窗做放置资料，可运行复算。",
+      "source_anchors": [
+        "keel/workloads.py",
+        "keel/views.py",
+        "keel/geometry.py"
+      ]
+    }
+  },
+  "entities": [
+    {
+      "id": "pool",
+      "label": "逻辑介质池",
+      "invariants": [
+        "一个池有固定容量和独立写权"
+      ]
+    },
+    {
+      "id": "grip",
+      "label": "持有标识",
+      "invariants": [
+        "不重复绑定到后续占用"
+      ]
+    },
+    {
+      "id": "extent",
+      "label": "半开区段",
+      "invariants": [
+        "当前活动区段不能相交"
+      ]
+    },
+    {
+      "id": "receipt",
+      "label": "回执",
+      "invariants": [
+        "相同池和请求号保留原结果"
+      ]
+    },
+    {
+      "id": "journal",
+      "label": "持久事件",
+      "invariants": [
+        "事件排序连续且包含前置摘要"
+      ]
+    },
+    {
+      "id": "route",
+      "label": "路由代次",
+      "invariants": [
+        "每次切换只进一代"
+      ]
+    },
+    {
+      "id": "policy",
+      "label": "布局版本",
+      "invariants": [
+        "版本单调递增且只影响未来申请"
+      ]
+    },
+    {
+      "id": "site",
+      "label": "独立介质站",
+      "invariants": [
+        "每侧卷只保存自己的事实"
+      ]
+    },
+    {
+      "id": "event_transit",
+      "label": "运输事件",
+      "invariants": [
+        "目标提交后才确认消息"
+      ]
+    },
+    {
+      "id": "comparison",
+      "label": "核验结果",
+      "invariants": [
+        "同号、同历史且同活动区段才能交接"
+      ]
+    }
+  ],
+  "state_machines": [
+    {
+      "subject": "grip",
+      "states": [
+        "held",
+        "committed",
+        "released",
+        "expired"
+      ],
+      "transitions": [
+        "held->committed",
+        "held->released",
+        "held->expired",
+        "committed->released"
+      ],
+      "invariants": [
+        "释放与到期均为终态"
+      ]
+    },
+    {
+      "subject": "event_transit",
+      "states": [
+        "local",
+        "published",
+        "applied",
+        "acknowledged"
+      ],
+      "transitions": [
+        "local->published",
+        "published->applied",
+        "applied->acknowledged",
+        "applied->applied"
+      ],
+      "invariants": [
+        "重复发送不重复更改区段"
+      ]
+    },
+    {
+      "subject": "route",
+      "states": [
+        "flint_active",
+        "mica_active"
+      ],
+      "transitions": [
+        "flint_active->mica_active",
+        "mica_active->flint_active"
+      ],
+      "invariants": [
+        "每次切换要求目标已经一致"
+      ]
+    },
+    {
+      "subject": "policy",
+      "states": [
+        "address",
+        "narrow"
+      ],
+      "transitions": [
+        "address->narrow",
+        "narrow->address",
+        "address->address",
+        "narrow->narrow"
+      ],
+      "invariants": [
+        "提交须基于当前设置版本"
+      ]
+    },
+    {
+      "subject": "comparison",
+      "states": [
+        "matched",
+        "behind"
+      ],
+      "transitions": [
+        "matched->behind",
+        "behind->matched"
+      ],
+      "invariants": [
+        "确认号与两个摘要都参与比较"
+      ]
+    },
+    {
+      "subject": "receipt",
+      "states": [
+        "absent",
+        "accepted"
+      ],
+      "transitions": [
+        "absent->accepted",
+        "accepted->accepted"
+      ],
+      "invariants": [
+        "重投的不可变原回执不分配新确认号"
+      ]
+    }
+  ],
+  "capability_families": [
+    {
+      "family": "authorization",
+      "occupied_by": [
+        "持有证明"
+      ],
+      "available": true
+    },
+    {
+      "family": "capacity",
+      "occupied_by": [
+        "地址对齐",
+        "连续空间"
+      ],
+      "available": true
+    },
+    {
+      "family": "concurrency",
+      "occupied_by": [
+        "单池写权",
+        "独立池流量"
+      ],
+      "available": true
+    },
+    {
+      "family": "idempotency",
+      "occupied_by": [
+        "请求重投",
+        "运输重放"
+      ],
+      "available": true
+    },
+    {
+      "family": "lineage",
+      "occupied_by": [
+        "已确认事件前缀"
+      ],
+      "available": true
+    },
+    {
+      "family": "policy_rules",
+      "occupied_by": [
+        "镜像暂缓",
+        "布局策略"
+      ],
+      "available": true
+    },
+    {
+      "family": "resource_lifecycle",
+      "occupied_by": [
+        "已释放持有标识"
+      ],
+      "available": true
+    },
+    {
+      "family": "snapshot_consistency",
+      "occupied_by": [
+        "候补核验",
+        "区段观察"
+      ],
+      "available": true
+    },
+    {
+      "family": "state_machine",
+      "occupied_by": [
+        "归还的占用"
+      ],
+      "available": true
+    },
+    {
+      "family": "time_semantics",
+      "occupied_by": [
+        "超时占用"
+      ],
+      "available": true
+    }
+  ],
+  "extension_seams": [
+    {
+      "id": "aligned",
+      "anchor": "地址对齐",
+      "entry": "POST /api/pools/{pool}/reserve",
+      "distinct_outcome": "33 单元占用后对齐 64 的下一区段从 64 开始",
+      "mechanism": "capacity"
+    },
+    {
+      "id": "fit",
+      "anchor": "连续空间",
+      "entry": "POST /api/pools/{pool}/reserve",
+      "distinct_outcome": "布局分开显示 free 和 largest_aligned",
+      "mechanism": "capacity"
+    },
+    {
+      "id": "ownership",
+      "anchor": "持有证明",
+      "entry": "POST /api/pools/{pool}/grips/confirm",
+      "distinct_outcome": "错误持有人收到 wrong_owner",
+      "mechanism": "authorization"
+    },
+    {
+      "id": "phase",
+      "anchor": "归还的占用",
+      "entry": "POST /api/pools/{pool}/grips/release",
+      "distinct_outcome": "确认后取消被拒，归还后空洞变大",
+      "mechanism": "state_machine"
+    },
+    {
+      "id": "expiry",
+      "anchor": "超时占用",
+      "entry": "POST /api/pools/{pool}/sweep",
+      "distinct_outcome": "确认报 hold_elapsed，sweep 后复用同一地址",
+      "mechanism": "time_semantics"
+    },
+    {
+      "id": "reuse",
+      "anchor": "已释放持有标识",
+      "entry": "POST /api/pools/{pool}/grips/cancel",
+      "distinct_outcome": "取消老 grip 返回 invalid_phase",
+      "mechanism": "resource_lifecycle"
+    },
+    {
+      "id": "receipt",
+      "anchor": "请求重投",
+      "entry": "GET /api/pools/{pool}/receipts/{request}",
+      "distinct_outcome": "换站后回执保持旧站和旧确认号",
+      "mechanism": "idempotency"
+    },
+    {
+      "id": "sequence",
+      "anchor": "单池写权",
+      "entry": "POST /api/pools/{pool}/switch",
+      "distinct_outcome": "换站报告当时确认号，两代回执在同一条链",
+      "mechanism": "concurrency"
+    },
+    {
+      "id": "match",
+      "anchor": "候补核验",
+      "entry": "GET /api/pools/{pool}/compare",
+      "distinct_outcome": "活动摘要相同但差异包含 sequence",
+      "mechanism": "snapshot_consistency"
+    },
+    {
+      "id": "pause",
+      "anchor": "镜像暂缓",
+      "entry": "POST /api/pools/{pool}/settings",
+      "distinct_outcome": "暂停的切换报告 mirror_paused，恢复后可通过",
+      "mechanism": "policy_rules"
+    },
+    {
+      "id": "choice",
+      "anchor": "布局策略",
+      "entry": "POST /api/pools/{pool}/settings",
+      "distinct_outcome": "相同 16 单元申请可得到 0 或 96",
+      "mechanism": "policy_rules"
+    },
+    {
+      "id": "dedup",
+      "anchor": "运输重放",
+      "entry": "POST /api/pools/{pool}/replay",
+      "distinct_outcome": "双站活动摘要和前缀不变",
+      "mechanism": "idempotency"
+    },
+    {
+      "id": "prefix",
+      "anchor": "已确认事件前缀",
+      "entry": "GET /api/pools/{pool}/replicas/{site}/events",
+      "distinct_outcome": "驱动逐条复算序列和接受回执",
+      "mechanism": "lineage"
+    },
+    {
+      "id": "parallel",
+      "anchor": "独立池流量",
+      "entry": "POST /api/pools/{pool}/reserve + /switch",
+      "distinct_outcome": "深槽池回执时间覆盖层架池的换站窗口",
+      "mechanism": "concurrency"
+    },
+    {
+      "id": "gapread",
+      "anchor": "区段观察",
+      "entry": "GET /api/pools/{pool}/layout",
+      "distinct_outcome": "布局显示短间隙和当时确认号",
+      "mechanism": "snapshot_consistency"
+    }
+  ],
+  "tension_points": [
+    {
+      "workflow_id": "reserve",
+      "description": "前方有短间隙和后方可达区段。起点是对齐倍数且整个区段可用。",
+      "observable_failure": "对齐失败时返回 no_aligned_extent"
+    },
+    {
+      "workflow_id": "reserve",
+      "description": "总空闲单元与可容纳连续尺寸不同。单次占用必须位于一个间隙内。",
+      "observable_failure": "大于所有空洞的长度被拒绝"
+    },
+    {
+      "workflow_id": "confirm",
+      "description": "暂留出现在当前站的持久视图。只有匹配的持有人可确认在有效期内的暂留。",
+      "observable_failure": "陌生持有人不能确认"
+    },
+    {
+      "workflow_id": "release",
+      "description": "已确认区段仍然占有地址。确认后只能归还，归还后地址可复用。",
+      "observable_failure": "错误状态不变更容量"
+    },
+    {
+      "workflow_id": "sweep",
+      "description": "到期仍占有地址直到回收。仅回收超时的暂留并受条数限制。",
+      "observable_failure": "不得回收已确认区段"
+    },
+    {
+      "workflow_id": "cancel",
+      "description": "原地址可被不同的持有标识再次占用。旧标识不能作用于新占用。",
+      "observable_failure": "过期与复用窗口不能误改新对象"
+    },
+    {
+      "workflow_id": "receipt",
+      "description": "请求号已有当初确认且路由变更。原请求返回原回执，变化请求返回冲突。",
+      "observable_failure": "相同请求号改长度返回 request_payload_conflict"
+    },
+    {
+      "workflow_id": "switch",
+      "description": "候补站已追齐并与写入争控制锁。代次推进后新确认从同一连续编号继续。",
+      "observable_failure": "旧代次的校验请求被拒绝"
+    },
+    {
+      "workflow_id": "compare",
+      "description": "销账后活动区段相同但序列有差距。核验同时比较事件链和当前活动区段。",
+      "observable_failure": "漏掉回执时不能切换"
+    },
+    {
+      "workflow_id": "settings",
+      "description": "当前站继续接收且候补有欠账。暂停只影响新派送，恢复后候补按顺序补齐。",
+      "observable_failure": "候补落后时不能交权"
+    },
+    {
+      "workflow_id": "settings",
+      "description": "两个可容纳区间的客体尺寸不同。仅新回执采用已发布的策略。",
+      "observable_failure": "旧版本设置不得覆盖新版本"
+    },
+    {
+      "workflow_id": "replay",
+      "description": "目标站已经提交指定序号。匹配的相同事件只增重投计数。",
+      "observable_failure": "同序号的不同内容须拒绝确认"
+    },
+    {
+      "workflow_id": "evidence",
+      "description": "分页读取跨越多个页且每条事件有前置摘要。同一编号不可链接到另一个前置历史。",
+      "observable_failure": "相同最终活动区段无法掩盖中间历史缺口"
+    },
+    {
+      "workflow_id": "parallel",
+      "description": "一个池在候补追平期间切权。另一池走自己的控制与介质分区。",
+      "observable_failure": "非目标池的流量不能受路由代次推进影响"
+    },
+    {
+      "workflow_id": "layout",
+      "description": "获取快照时其他客户端仍提交动作。区段、活动摘要、确认号描述同一存储快照。",
+      "observable_failure": "不同时间的空洞与水位不能组合"
+    }
+  ],
+  "prompt_contract": {
+    "schema_version": 1,
+    "mode": "integrated",
+    "baseline_tier": "deep-task-ready",
+    "generation_scope": {
+      "mode": "all_supported"
+    },
+    "maximum_project_prompts": 10,
+    "minimum_active_prompts": {},
+    "minimum_anchors": {
+      "功能开发": 15,
+      "功能优化": 15,
+      "依赖升级与迁移": 15,
+      "质量保障": 15,
+      "泛Agent需求": 15
+    },
+    "planned_output_types": [
+      "功能开发",
+      "功能优化",
+      "依赖升级与迁移",
+      "质量保障",
+      "泛Agent需求"
+    ],
+    "capacity_floor": {
+      "modules": 8,
+      "workflows": 10,
+      "mechanisms": 8,
+      "entities": 8,
+      "state_machines": 5,
+      "extension_seams": 12,
+      "tension_points": 10
+    }
+  },
+  "prompt_anchors": [
+    {
+      "id": "1-aligned",
+      "task_type": "功能开发",
+      "capability_family": "capacity",
+      "subject": "地址对齐",
+      "state": "前方有短间隙和后方可达区段",
+      "invariant": "新入口须承接：起点是对齐倍数且整个区段可用",
+      "observable": "33 单元占用后对齐 64 的下一区段从 64 开始",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "reserve"
+      ],
+      "source_anchors": [
+        "keel/geometry.py",
+        "keel/placement.py",
+        "keel/lease.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/geometry.py",
+          "keel/placement.py",
+          "keel/lease.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "aligned"
+    },
+    {
+      "id": "1-fit",
+      "task_type": "功能开发",
+      "capability_family": "capacity",
+      "subject": "连续空间",
+      "state": "总空闲单元与可容纳连续尺寸不同",
+      "invariant": "新入口须承接：单次占用必须位于一个间隙内",
+      "observable": "布局分开显示 free 和 largest_aligned",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "reserve"
+      ],
+      "source_anchors": [
+        "keel/views.py",
+        "keel/geometry.py",
+        "keel/contracts.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/views.py",
+          "keel/geometry.py",
+          "keel/contracts.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "fit"
+    },
+    {
+      "id": "1-ownership",
+      "task_type": "功能开发",
+      "capability_family": "authorization",
+      "subject": "持有证明",
+      "state": "暂留出现在当前站的持久视图",
+      "invariant": "新入口须承接：只有匹配的持有人可确认在有效期内的暂留",
+      "observable": "错误持有人收到 wrong_owner",
+      "primary_mechanism": "authorization",
+      "workflow_ids": [
+        "confirm"
+      ],
+      "source_anchors": [
+        "keel/lease.py",
+        "keel/mutations.py",
+        "keel/data_routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/lease.py",
+          "keel/mutations.py",
+          "keel/data_routes.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "ownership"
+    },
+    {
+      "id": "1-phase",
+      "task_type": "功能开发",
+      "capability_family": "state_machine",
+      "subject": "归还的占用",
+      "state": "已确认区段仍然占有地址",
+      "invariant": "新入口须承接：确认后只能归还，归还后地址可复用",
+      "observable": "确认后取消被拒，归还后空洞变大",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "release"
+      ],
+      "source_anchors": [
+        "keel/lease.py",
+        "keel/extent_store.py",
+        "keel/views.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/lease.py",
+          "keel/extent_store.py",
+          "keel/views.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "phase"
+    },
+    {
+      "id": "1-expiry",
+      "task_type": "功能开发",
+      "capability_family": "time_semantics",
+      "subject": "超时占用",
+      "state": "到期仍占有地址直到回收",
+      "invariant": "新入口须承接：仅回收超时的暂留并受条数限制",
+      "observable": "确认报 hold_elapsed，sweep 后复用同一地址",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "sweep"
+      ],
+      "source_anchors": [
+        "keel/lease.py",
+        "keel/extent_store.py",
+        "keel/mutations.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/lease.py",
+          "keel/extent_store.py",
+          "keel/mutations.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "expiry"
+    },
+    {
+      "id": "1-reuse",
+      "task_type": "功能开发",
+      "capability_family": "resource_lifecycle",
+      "subject": "已释放持有标识",
+      "state": "原地址可被不同的持有标识再次占用",
+      "invariant": "新入口须承接：旧标识不能作用于新占用",
+      "observable": "取消老 grip 返回 invalid_phase",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "cancel"
+      ],
+      "source_anchors": [
+        "keel/lease.py",
+        "keel/extent_store.py",
+        "keel/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/lease.py",
+          "keel/extent_store.py",
+          "keel/journal.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "reuse"
+    },
+    {
+      "id": "1-receipt",
+      "task_type": "功能开发",
+      "capability_family": "idempotency",
+      "subject": "请求重投",
+      "state": "请求号已有当初确认且路由变更",
+      "invariant": "新入口须承接：原请求返回原回执，变化请求返回冲突",
+      "observable": "换站后回执保持旧站和旧确认号",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "keel/mutations.py",
+        "keel/journal.py",
+        "keel/views.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/mutations.py",
+          "keel/journal.py",
+          "keel/views.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "receipt"
+    },
+    {
+      "id": "1-sequence",
+      "task_type": "功能开发",
+      "capability_family": "concurrency",
+      "subject": "单池写权",
+      "state": "候补站已追齐并与写入争控制锁",
+      "invariant": "新入口须承接：代次推进后新确认从同一连续编号继续",
+      "observable": "换站报告当时确认号，两代回执在同一条链",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "switch"
+      ],
+      "source_anchors": [
+        "keel/handoff.py",
+        "keel/controls.py",
+        "keel/mutations.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/handoff.py",
+          "keel/controls.py",
+          "keel/mutations.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "sequence"
+    },
+    {
+      "id": "1-match",
+      "task_type": "功能开发",
+      "capability_family": "snapshot_consistency",
+      "subject": "候补核验",
+      "state": "销账后活动区段相同但序列有差距",
+      "invariant": "新入口须承接：核验同时比较事件链和当前活动区段",
+      "observable": "活动摘要相同但差异包含 sequence",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "compare"
+      ],
+      "source_anchors": [
+        "keel/comparison.py",
+        "keel/handoff.py",
+        "keel/inspection.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/comparison.py",
+          "keel/handoff.py",
+          "keel/inspection.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "match"
+    },
+    {
+      "id": "1-pause",
+      "task_type": "功能开发",
+      "capability_family": "policy_rules",
+      "subject": "镜像暂缓",
+      "state": "当前站继续接收且候补有欠账",
+      "invariant": "新入口须承接：暂停只影响新派送，恢复后候补按顺序补齐",
+      "observable": "暂停的切换报告 mirror_paused，恢复后可通过",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "settings"
+      ],
+      "source_anchors": [
+        "keel/mirror.py",
+        "keel/outbox.py",
+        "keel/settings.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/mirror.py",
+          "keel/outbox.py",
+          "keel/settings.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "pause"
+    },
+    {
+      "id": "1-choice",
+      "task_type": "功能开发",
+      "capability_family": "policy_rules",
+      "subject": "布局策略",
+      "state": "两个可容纳区间的客体尺寸不同",
+      "invariant": "新入口须承接：仅新回执采用已发布的策略",
+      "observable": "相同 16 单元申请可得到 0 或 96",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "settings"
+      ],
+      "source_anchors": [
+        "keel/placement.py",
+        "keel/settings.py",
+        "keel/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/placement.py",
+          "keel/settings.py",
+          "keel/journal.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "choice"
+    },
+    {
+      "id": "1-dedup",
+      "task_type": "功能开发",
+      "capability_family": "idempotency",
+      "subject": "运输重放",
+      "state": "目标站已经提交指定序号",
+      "invariant": "新入口须承接：匹配的相同事件只增重投计数",
+      "observable": "双站活动摘要和前缀不变",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "replay"
+      ],
+      "source_anchors": [
+        "keel/replica.py",
+        "keel/replay.py",
+        "keel/bus.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/replica.py",
+          "keel/replay.py",
+          "keel/bus.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "dedup"
+    },
+    {
+      "id": "1-prefix",
+      "task_type": "功能开发",
+      "capability_family": "lineage",
+      "subject": "已确认事件前缀",
+      "state": "分页读取跨越多个页且每条事件有前置摘要",
+      "invariant": "新入口须承接：同一编号不可链接到另一个前置历史",
+      "observable": "驱动逐条复算序列和接受回执",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "evidence"
+      ],
+      "source_anchors": [
+        "keel/evidence.py",
+        "keel/journal.py",
+        "keel/inspection.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/evidence.py",
+          "keel/journal.py",
+          "keel/inspection.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "prefix"
+    },
+    {
+      "id": "1-parallel",
+      "task_type": "功能开发",
+      "capability_family": "concurrency",
+      "subject": "独立池流量",
+      "state": "一个池在候补追平期间切权",
+      "invariant": "新入口须承接：另一池走自己的控制与介质分区",
+      "observable": "深槽池回执时间覆盖层架池的换站窗口",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "parallel"
+      ],
+      "source_anchors": [
+        "keel/traffic.py",
+        "keel/controls.py",
+        "sql/control.sql"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/traffic.py",
+          "keel/controls.py",
+          "sql/control.sql"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "parallel"
+    },
+    {
+      "id": "1-gapread",
+      "task_type": "功能开发",
+      "capability_family": "snapshot_consistency",
+      "subject": "区段观察",
+      "state": "获取快照时其他客户端仍提交动作",
+      "invariant": "新入口须承接：区段、活动摘要、确认号描述同一存储快照",
+      "observable": "布局显示短间隙和当时确认号",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "layout"
+      ],
+      "source_anchors": [
+        "keel/views.py",
+        "keel/db.py",
+        "web/geometry.js"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/views.py",
+          "keel/db.py",
+          "web/geometry.js"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "gapread"
+    },
+    {
+      "id": "2-aligned",
+      "task_type": "功能优化",
+      "capability_family": "capacity",
+      "subject": "地址对齐",
+      "state": "前方有短间隙和后方可达区段",
+      "invariant": "兼容调整必须保留：起点是对齐倍数且整个区段可用",
+      "observable": "33 单元占用后对齐 64 的下一区段从 64 开始",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "reserve"
+      ],
+      "source_anchors": [
+        "keel/geometry.py",
+        "keel/placement.py",
+        "keel/lease.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/geometry.py",
+          "keel/placement.py",
+          "keel/lease.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "2-fit",
+      "task_type": "功能优化",
+      "capability_family": "capacity",
+      "subject": "连续空间",
+      "state": "总空闲单元与可容纳连续尺寸不同",
+      "invariant": "兼容调整必须保留：单次占用必须位于一个间隙内",
+      "observable": "布局分开显示 free 和 largest_aligned",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "reserve"
+      ],
+      "source_anchors": [
+        "keel/views.py",
+        "keel/geometry.py",
+        "keel/contracts.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/views.py",
+          "keel/geometry.py",
+          "keel/contracts.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "2-ownership",
+      "task_type": "功能优化",
+      "capability_family": "authorization",
+      "subject": "持有证明",
+      "state": "暂留出现在当前站的持久视图",
+      "invariant": "兼容调整必须保留：只有匹配的持有人可确认在有效期内的暂留",
+      "observable": "错误持有人收到 wrong_owner",
+      "primary_mechanism": "authorization",
+      "workflow_ids": [
+        "confirm"
+      ],
+      "source_anchors": [
+        "keel/lease.py",
+        "keel/mutations.py",
+        "keel/data_routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/lease.py",
+          "keel/mutations.py",
+          "keel/data_routes.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "2-phase",
+      "task_type": "功能优化",
+      "capability_family": "state_machine",
+      "subject": "归还的占用",
+      "state": "已确认区段仍然占有地址",
+      "invariant": "兼容调整必须保留：确认后只能归还，归还后地址可复用",
+      "observable": "确认后取消被拒，归还后空洞变大",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "release"
+      ],
+      "source_anchors": [
+        "keel/lease.py",
+        "keel/extent_store.py",
+        "keel/views.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/lease.py",
+          "keel/extent_store.py",
+          "keel/views.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "2-expiry",
+      "task_type": "功能优化",
+      "capability_family": "time_semantics",
+      "subject": "超时占用",
+      "state": "到期仍占有地址直到回收",
+      "invariant": "兼容调整必须保留：仅回收超时的暂留并受条数限制",
+      "observable": "确认报 hold_elapsed，sweep 后复用同一地址",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "sweep"
+      ],
+      "source_anchors": [
+        "keel/lease.py",
+        "keel/extent_store.py",
+        "keel/mutations.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/lease.py",
+          "keel/extent_store.py",
+          "keel/mutations.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "2-reuse",
+      "task_type": "功能优化",
+      "capability_family": "resource_lifecycle",
+      "subject": "已释放持有标识",
+      "state": "原地址可被不同的持有标识再次占用",
+      "invariant": "兼容调整必须保留：旧标识不能作用于新占用",
+      "observable": "取消老 grip 返回 invalid_phase",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "cancel"
+      ],
+      "source_anchors": [
+        "keel/lease.py",
+        "keel/extent_store.py",
+        "keel/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/lease.py",
+          "keel/extent_store.py",
+          "keel/journal.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "2-receipt",
+      "task_type": "功能优化",
+      "capability_family": "idempotency",
+      "subject": "请求重投",
+      "state": "请求号已有当初确认且路由变更",
+      "invariant": "兼容调整必须保留：原请求返回原回执，变化请求返回冲突",
+      "observable": "换站后回执保持旧站和旧确认号",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "keel/mutations.py",
+        "keel/journal.py",
+        "keel/views.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/mutations.py",
+          "keel/journal.py",
+          "keel/views.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "2-sequence",
+      "task_type": "功能优化",
+      "capability_family": "concurrency",
+      "subject": "单池写权",
+      "state": "候补站已追齐并与写入争控制锁",
+      "invariant": "兼容调整必须保留：代次推进后新确认从同一连续编号继续",
+      "observable": "换站报告当时确认号，两代回执在同一条链",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "switch"
+      ],
+      "source_anchors": [
+        "keel/handoff.py",
+        "keel/controls.py",
+        "keel/mutations.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/handoff.py",
+          "keel/controls.py",
+          "keel/mutations.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "2-match",
+      "task_type": "功能优化",
+      "capability_family": "snapshot_consistency",
+      "subject": "候补核验",
+      "state": "销账后活动区段相同但序列有差距",
+      "invariant": "兼容调整必须保留：核验同时比较事件链和当前活动区段",
+      "observable": "活动摘要相同但差异包含 sequence",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "compare"
+      ],
+      "source_anchors": [
+        "keel/comparison.py",
+        "keel/handoff.py",
+        "keel/inspection.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/comparison.py",
+          "keel/handoff.py",
+          "keel/inspection.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "2-pause",
+      "task_type": "功能优化",
+      "capability_family": "policy_rules",
+      "subject": "镜像暂缓",
+      "state": "当前站继续接收且候补有欠账",
+      "invariant": "兼容调整必须保留：暂停只影响新派送，恢复后候补按顺序补齐",
+      "observable": "暂停的切换报告 mirror_paused，恢复后可通过",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "settings"
+      ],
+      "source_anchors": [
+        "keel/mirror.py",
+        "keel/outbox.py",
+        "keel/settings.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/mirror.py",
+          "keel/outbox.py",
+          "keel/settings.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "2-choice",
+      "task_type": "功能优化",
+      "capability_family": "policy_rules",
+      "subject": "布局策略",
+      "state": "两个可容纳区间的客体尺寸不同",
+      "invariant": "兼容调整必须保留：仅新回执采用已发布的策略",
+      "observable": "相同 16 单元申请可得到 0 或 96",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "settings"
+      ],
+      "source_anchors": [
+        "keel/placement.py",
+        "keel/settings.py",
+        "keel/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/placement.py",
+          "keel/settings.py",
+          "keel/journal.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "2-dedup",
+      "task_type": "功能优化",
+      "capability_family": "idempotency",
+      "subject": "运输重放",
+      "state": "目标站已经提交指定序号",
+      "invariant": "兼容调整必须保留：匹配的相同事件只增重投计数",
+      "observable": "双站活动摘要和前缀不变",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "replay"
+      ],
+      "source_anchors": [
+        "keel/replica.py",
+        "keel/replay.py",
+        "keel/bus.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/replica.py",
+          "keel/replay.py",
+          "keel/bus.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "2-prefix",
+      "task_type": "功能优化",
+      "capability_family": "lineage",
+      "subject": "已确认事件前缀",
+      "state": "分页读取跨越多个页且每条事件有前置摘要",
+      "invariant": "兼容调整必须保留：同一编号不可链接到另一个前置历史",
+      "observable": "驱动逐条复算序列和接受回执",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "evidence"
+      ],
+      "source_anchors": [
+        "keel/evidence.py",
+        "keel/journal.py",
+        "keel/inspection.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/evidence.py",
+          "keel/journal.py",
+          "keel/inspection.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "2-parallel",
+      "task_type": "功能优化",
+      "capability_family": "concurrency",
+      "subject": "独立池流量",
+      "state": "一个池在候补追平期间切权",
+      "invariant": "兼容调整必须保留：另一池走自己的控制与介质分区",
+      "observable": "深槽池回执时间覆盖层架池的换站窗口",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "parallel"
+      ],
+      "source_anchors": [
+        "keel/traffic.py",
+        "keel/controls.py",
+        "sql/control.sql"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/traffic.py",
+          "keel/controls.py",
+          "sql/control.sql"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "2-gapread",
+      "task_type": "功能优化",
+      "capability_family": "snapshot_consistency",
+      "subject": "区段观察",
+      "state": "获取快照时其他客户端仍提交动作",
+      "invariant": "兼容调整必须保留：区段、活动摘要、确认号描述同一存储快照",
+      "observable": "布局显示短间隙和当时确认号",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "layout"
+      ],
+      "source_anchors": [
+        "keel/views.py",
+        "keel/db.py",
+        "web/geometry.js"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/views.py",
+          "keel/db.py",
+          "web/geometry.js"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "3-aligned",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "capacity",
+      "subject": "地址对齐",
+      "state": "前方有短间隙和后方可达区段",
+      "invariant": "跨版本读取和恢复必须保留：起点是对齐倍数且整个区段可用",
+      "observable": "33 单元占用后对齐 64 的下一区段从 64 开始",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "reserve"
+      ],
+      "source_anchors": [
+        "keel/geometry.py",
+        "keel/placement.py",
+        "keel/lease.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/geometry.py",
+          "keel/placement.py",
+          "keel/lease.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "3-fit",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "capacity",
+      "subject": "连续空间",
+      "state": "总空闲单元与可容纳连续尺寸不同",
+      "invariant": "跨版本读取和恢复必须保留：单次占用必须位于一个间隙内",
+      "observable": "布局分开显示 free 和 largest_aligned",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "reserve"
+      ],
+      "source_anchors": [
+        "keel/views.py",
+        "keel/geometry.py",
+        "keel/contracts.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/views.py",
+          "keel/geometry.py",
+          "keel/contracts.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "3-ownership",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "authorization",
+      "subject": "持有证明",
+      "state": "暂留出现在当前站的持久视图",
+      "invariant": "跨版本读取和恢复必须保留：只有匹配的持有人可确认在有效期内的暂留",
+      "observable": "错误持有人收到 wrong_owner",
+      "primary_mechanism": "authorization",
+      "workflow_ids": [
+        "confirm"
+      ],
+      "source_anchors": [
+        "keel/lease.py",
+        "keel/mutations.py",
+        "keel/data_routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/lease.py",
+          "keel/mutations.py",
+          "keel/data_routes.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "3-phase",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "state_machine",
+      "subject": "归还的占用",
+      "state": "已确认区段仍然占有地址",
+      "invariant": "跨版本读取和恢复必须保留：确认后只能归还，归还后地址可复用",
+      "observable": "确认后取消被拒，归还后空洞变大",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "release"
+      ],
+      "source_anchors": [
+        "keel/lease.py",
+        "keel/extent_store.py",
+        "keel/views.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/lease.py",
+          "keel/extent_store.py",
+          "keel/views.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "3-expiry",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "time_semantics",
+      "subject": "超时占用",
+      "state": "到期仍占有地址直到回收",
+      "invariant": "跨版本读取和恢复必须保留：仅回收超时的暂留并受条数限制",
+      "observable": "确认报 hold_elapsed，sweep 后复用同一地址",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "sweep"
+      ],
+      "source_anchors": [
+        "keel/lease.py",
+        "keel/extent_store.py",
+        "keel/mutations.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/lease.py",
+          "keel/extent_store.py",
+          "keel/mutations.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "3-reuse",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "resource_lifecycle",
+      "subject": "已释放持有标识",
+      "state": "原地址可被不同的持有标识再次占用",
+      "invariant": "跨版本读取和恢复必须保留：旧标识不能作用于新占用",
+      "observable": "取消老 grip 返回 invalid_phase",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "cancel"
+      ],
+      "source_anchors": [
+        "keel/lease.py",
+        "keel/extent_store.py",
+        "keel/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/lease.py",
+          "keel/extent_store.py",
+          "keel/journal.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "3-receipt",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "idempotency",
+      "subject": "请求重投",
+      "state": "请求号已有当初确认且路由变更",
+      "invariant": "跨版本读取和恢复必须保留：原请求返回原回执，变化请求返回冲突",
+      "observable": "换站后回执保持旧站和旧确认号",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "keel/mutations.py",
+        "keel/journal.py",
+        "keel/views.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/mutations.py",
+          "keel/journal.py",
+          "keel/views.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "3-sequence",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "concurrency",
+      "subject": "单池写权",
+      "state": "候补站已追齐并与写入争控制锁",
+      "invariant": "跨版本读取和恢复必须保留：代次推进后新确认从同一连续编号继续",
+      "observable": "换站报告当时确认号，两代回执在同一条链",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "switch"
+      ],
+      "source_anchors": [
+        "keel/handoff.py",
+        "keel/controls.py",
+        "keel/mutations.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/handoff.py",
+          "keel/controls.py",
+          "keel/mutations.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "3-match",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "snapshot_consistency",
+      "subject": "候补核验",
+      "state": "销账后活动区段相同但序列有差距",
+      "invariant": "跨版本读取和恢复必须保留：核验同时比较事件链和当前活动区段",
+      "observable": "活动摘要相同但差异包含 sequence",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "compare"
+      ],
+      "source_anchors": [
+        "keel/comparison.py",
+        "keel/handoff.py",
+        "keel/inspection.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/comparison.py",
+          "keel/handoff.py",
+          "keel/inspection.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "3-pause",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "policy_rules",
+      "subject": "镜像暂缓",
+      "state": "当前站继续接收且候补有欠账",
+      "invariant": "跨版本读取和恢复必须保留：暂停只影响新派送，恢复后候补按顺序补齐",
+      "observable": "暂停的切换报告 mirror_paused，恢复后可通过",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "settings"
+      ],
+      "source_anchors": [
+        "keel/mirror.py",
+        "keel/outbox.py",
+        "keel/settings.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/mirror.py",
+          "keel/outbox.py",
+          "keel/settings.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "3-choice",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "policy_rules",
+      "subject": "布局策略",
+      "state": "两个可容纳区间的客体尺寸不同",
+      "invariant": "跨版本读取和恢复必须保留：仅新回执采用已发布的策略",
+      "observable": "相同 16 单元申请可得到 0 或 96",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "settings"
+      ],
+      "source_anchors": [
+        "keel/placement.py",
+        "keel/settings.py",
+        "keel/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/placement.py",
+          "keel/settings.py",
+          "keel/journal.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "3-dedup",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "idempotency",
+      "subject": "运输重放",
+      "state": "目标站已经提交指定序号",
+      "invariant": "跨版本读取和恢复必须保留：匹配的相同事件只增重投计数",
+      "observable": "双站活动摘要和前缀不变",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "replay"
+      ],
+      "source_anchors": [
+        "keel/replica.py",
+        "keel/replay.py",
+        "keel/bus.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/replica.py",
+          "keel/replay.py",
+          "keel/bus.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "3-prefix",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "lineage",
+      "subject": "已确认事件前缀",
+      "state": "分页读取跨越多个页且每条事件有前置摘要",
+      "invariant": "跨版本读取和恢复必须保留：同一编号不可链接到另一个前置历史",
+      "observable": "驱动逐条复算序列和接受回执",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "evidence"
+      ],
+      "source_anchors": [
+        "keel/evidence.py",
+        "keel/journal.py",
+        "keel/inspection.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/evidence.py",
+          "keel/journal.py",
+          "keel/inspection.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "3-parallel",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "concurrency",
+      "subject": "独立池流量",
+      "state": "一个池在候补追平期间切权",
+      "invariant": "跨版本读取和恢复必须保留：另一池走自己的控制与介质分区",
+      "observable": "深槽池回执时间覆盖层架池的换站窗口",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "parallel"
+      ],
+      "source_anchors": [
+        "keel/traffic.py",
+        "keel/controls.py",
+        "sql/control.sql"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/traffic.py",
+          "keel/controls.py",
+          "sql/control.sql"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "3-gapread",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "snapshot_consistency",
+      "subject": "区段观察",
+      "state": "获取快照时其他客户端仍提交动作",
+      "invariant": "跨版本读取和恢复必须保留：区段、活动摘要、确认号描述同一存储快照",
+      "observable": "布局显示短间隙和当时确认号",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "layout"
+      ],
+      "source_anchors": [
+        "keel/views.py",
+        "keel/db.py",
+        "web/geometry.js"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/views.py",
+          "keel/db.py",
+          "web/geometry.js"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-aligned",
+      "task_type": "质量保障",
+      "capability_family": "capacity",
+      "subject": "地址对齐",
+      "state": "前方有短间隙和后方可达区段",
+      "invariant": "独立验证器应辨别：起点是对齐倍数且整个区段可用",
+      "observable": "33 单元占用后对齐 64 的下一区段从 64 开始",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "reserve"
+      ],
+      "source_anchors": [
+        "keel/geometry.py",
+        "keel/placement.py",
+        "keel/lease.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/geometry.py",
+          "keel/placement.py",
+          "keel/lease.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-fit",
+      "task_type": "质量保障",
+      "capability_family": "capacity",
+      "subject": "连续空间",
+      "state": "总空闲单元与可容纳连续尺寸不同",
+      "invariant": "独立验证器应辨别：单次占用必须位于一个间隙内",
+      "observable": "布局分开显示 free 和 largest_aligned",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "reserve"
+      ],
+      "source_anchors": [
+        "keel/views.py",
+        "keel/geometry.py",
+        "keel/contracts.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/views.py",
+          "keel/geometry.py",
+          "keel/contracts.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-ownership",
+      "task_type": "质量保障",
+      "capability_family": "authorization",
+      "subject": "持有证明",
+      "state": "暂留出现在当前站的持久视图",
+      "invariant": "独立验证器应辨别：只有匹配的持有人可确认在有效期内的暂留",
+      "observable": "错误持有人收到 wrong_owner",
+      "primary_mechanism": "authorization",
+      "workflow_ids": [
+        "confirm"
+      ],
+      "source_anchors": [
+        "keel/lease.py",
+        "keel/mutations.py",
+        "keel/data_routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/lease.py",
+          "keel/mutations.py",
+          "keel/data_routes.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-phase",
+      "task_type": "质量保障",
+      "capability_family": "state_machine",
+      "subject": "归还的占用",
+      "state": "已确认区段仍然占有地址",
+      "invariant": "独立验证器应辨别：确认后只能归还，归还后地址可复用",
+      "observable": "确认后取消被拒，归还后空洞变大",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "release"
+      ],
+      "source_anchors": [
+        "keel/lease.py",
+        "keel/extent_store.py",
+        "keel/views.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/lease.py",
+          "keel/extent_store.py",
+          "keel/views.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-expiry",
+      "task_type": "质量保障",
+      "capability_family": "time_semantics",
+      "subject": "超时占用",
+      "state": "到期仍占有地址直到回收",
+      "invariant": "独立验证器应辨别：仅回收超时的暂留并受条数限制",
+      "observable": "确认报 hold_elapsed，sweep 后复用同一地址",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "sweep"
+      ],
+      "source_anchors": [
+        "keel/lease.py",
+        "keel/extent_store.py",
+        "keel/mutations.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/lease.py",
+          "keel/extent_store.py",
+          "keel/mutations.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-reuse",
+      "task_type": "质量保障",
+      "capability_family": "resource_lifecycle",
+      "subject": "已释放持有标识",
+      "state": "原地址可被不同的持有标识再次占用",
+      "invariant": "独立验证器应辨别：旧标识不能作用于新占用",
+      "observable": "取消老 grip 返回 invalid_phase",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "cancel"
+      ],
+      "source_anchors": [
+        "keel/lease.py",
+        "keel/extent_store.py",
+        "keel/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/lease.py",
+          "keel/extent_store.py",
+          "keel/journal.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-receipt",
+      "task_type": "质量保障",
+      "capability_family": "idempotency",
+      "subject": "请求重投",
+      "state": "请求号已有当初确认且路由变更",
+      "invariant": "独立验证器应辨别：原请求返回原回执，变化请求返回冲突",
+      "observable": "换站后回执保持旧站和旧确认号",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "keel/mutations.py",
+        "keel/journal.py",
+        "keel/views.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/mutations.py",
+          "keel/journal.py",
+          "keel/views.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-sequence",
+      "task_type": "质量保障",
+      "capability_family": "concurrency",
+      "subject": "单池写权",
+      "state": "候补站已追齐并与写入争控制锁",
+      "invariant": "独立验证器应辨别：代次推进后新确认从同一连续编号继续",
+      "observable": "换站报告当时确认号，两代回执在同一条链",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "switch"
+      ],
+      "source_anchors": [
+        "keel/handoff.py",
+        "keel/controls.py",
+        "keel/mutations.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/handoff.py",
+          "keel/controls.py",
+          "keel/mutations.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-match",
+      "task_type": "质量保障",
+      "capability_family": "snapshot_consistency",
+      "subject": "候补核验",
+      "state": "销账后活动区段相同但序列有差距",
+      "invariant": "独立验证器应辨别：核验同时比较事件链和当前活动区段",
+      "observable": "活动摘要相同但差异包含 sequence",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "compare"
+      ],
+      "source_anchors": [
+        "keel/comparison.py",
+        "keel/handoff.py",
+        "keel/inspection.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/comparison.py",
+          "keel/handoff.py",
+          "keel/inspection.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-pause",
+      "task_type": "质量保障",
+      "capability_family": "policy_rules",
+      "subject": "镜像暂缓",
+      "state": "当前站继续接收且候补有欠账",
+      "invariant": "独立验证器应辨别：暂停只影响新派送，恢复后候补按顺序补齐",
+      "observable": "暂停的切换报告 mirror_paused，恢复后可通过",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "settings"
+      ],
+      "source_anchors": [
+        "keel/mirror.py",
+        "keel/outbox.py",
+        "keel/settings.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/mirror.py",
+          "keel/outbox.py",
+          "keel/settings.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-choice",
+      "task_type": "质量保障",
+      "capability_family": "policy_rules",
+      "subject": "布局策略",
+      "state": "两个可容纳区间的客体尺寸不同",
+      "invariant": "独立验证器应辨别：仅新回执采用已发布的策略",
+      "observable": "相同 16 单元申请可得到 0 或 96",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "settings"
+      ],
+      "source_anchors": [
+        "keel/placement.py",
+        "keel/settings.py",
+        "keel/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/placement.py",
+          "keel/settings.py",
+          "keel/journal.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-dedup",
+      "task_type": "质量保障",
+      "capability_family": "idempotency",
+      "subject": "运输重放",
+      "state": "目标站已经提交指定序号",
+      "invariant": "独立验证器应辨别：匹配的相同事件只增重投计数",
+      "observable": "双站活动摘要和前缀不变",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "replay"
+      ],
+      "source_anchors": [
+        "keel/replica.py",
+        "keel/replay.py",
+        "keel/bus.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/replica.py",
+          "keel/replay.py",
+          "keel/bus.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-prefix",
+      "task_type": "质量保障",
+      "capability_family": "lineage",
+      "subject": "已确认事件前缀",
+      "state": "分页读取跨越多个页且每条事件有前置摘要",
+      "invariant": "独立验证器应辨别：同一编号不可链接到另一个前置历史",
+      "observable": "驱动逐条复算序列和接受回执",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "evidence"
+      ],
+      "source_anchors": [
+        "keel/evidence.py",
+        "keel/journal.py",
+        "keel/inspection.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/evidence.py",
+          "keel/journal.py",
+          "keel/inspection.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-parallel",
+      "task_type": "质量保障",
+      "capability_family": "concurrency",
+      "subject": "独立池流量",
+      "state": "一个池在候补追平期间切权",
+      "invariant": "独立验证器应辨别：另一池走自己的控制与介质分区",
+      "observable": "深槽池回执时间覆盖层架池的换站窗口",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "parallel"
+      ],
+      "source_anchors": [
+        "keel/traffic.py",
+        "keel/controls.py",
+        "sql/control.sql"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/traffic.py",
+          "keel/controls.py",
+          "sql/control.sql"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-gapread",
+      "task_type": "质量保障",
+      "capability_family": "snapshot_consistency",
+      "subject": "区段观察",
+      "state": "获取快照时其他客户端仍提交动作",
+      "invariant": "独立验证器应辨别：区段、活动摘要、确认号描述同一存储快照",
+      "observable": "布局显示短间隙和当时确认号",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "layout"
+      ],
+      "source_anchors": [
+        "keel/views.py",
+        "keel/db.py",
+        "web/geometry.js"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/views.py",
+          "keel/db.py",
+          "web/geometry.js"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-aligned",
+      "task_type": "泛Agent需求",
+      "capability_family": "capacity",
+      "subject": "地址对齐",
+      "state": "前方有短间隙和后方可达区段",
+      "invariant": "现场分析资料须保留：起点是对齐倍数且整个区段可用",
+      "observable": "33 单元占用后对齐 64 的下一区段从 64 开始",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "reserve"
+      ],
+      "source_anchors": [
+        "keel/geometry.py",
+        "keel/placement.py",
+        "keel/lease.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/geometry.py",
+          "keel/placement.py",
+          "keel/lease.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-fit",
+      "task_type": "泛Agent需求",
+      "capability_family": "capacity",
+      "subject": "连续空间",
+      "state": "总空闲单元与可容纳连续尺寸不同",
+      "invariant": "现场分析资料须保留：单次占用必须位于一个间隙内",
+      "observable": "布局分开显示 free 和 largest_aligned",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "reserve"
+      ],
+      "source_anchors": [
+        "keel/views.py",
+        "keel/geometry.py",
+        "keel/contracts.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/views.py",
+          "keel/geometry.py",
+          "keel/contracts.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-ownership",
+      "task_type": "泛Agent需求",
+      "capability_family": "authorization",
+      "subject": "持有证明",
+      "state": "暂留出现在当前站的持久视图",
+      "invariant": "现场分析资料须保留：只有匹配的持有人可确认在有效期内的暂留",
+      "observable": "错误持有人收到 wrong_owner",
+      "primary_mechanism": "authorization",
+      "workflow_ids": [
+        "confirm"
+      ],
+      "source_anchors": [
+        "keel/lease.py",
+        "keel/mutations.py",
+        "keel/data_routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/lease.py",
+          "keel/mutations.py",
+          "keel/data_routes.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-phase",
+      "task_type": "泛Agent需求",
+      "capability_family": "state_machine",
+      "subject": "归还的占用",
+      "state": "已确认区段仍然占有地址",
+      "invariant": "现场分析资料须保留：确认后只能归还，归还后地址可复用",
+      "observable": "确认后取消被拒，归还后空洞变大",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "release"
+      ],
+      "source_anchors": [
+        "keel/lease.py",
+        "keel/extent_store.py",
+        "keel/views.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/lease.py",
+          "keel/extent_store.py",
+          "keel/views.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-expiry",
+      "task_type": "泛Agent需求",
+      "capability_family": "time_semantics",
+      "subject": "超时占用",
+      "state": "到期仍占有地址直到回收",
+      "invariant": "现场分析资料须保留：仅回收超时的暂留并受条数限制",
+      "observable": "确认报 hold_elapsed，sweep 后复用同一地址",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "sweep"
+      ],
+      "source_anchors": [
+        "keel/lease.py",
+        "keel/extent_store.py",
+        "keel/mutations.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/lease.py",
+          "keel/extent_store.py",
+          "keel/mutations.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-reuse",
+      "task_type": "泛Agent需求",
+      "capability_family": "resource_lifecycle",
+      "subject": "已释放持有标识",
+      "state": "原地址可被不同的持有标识再次占用",
+      "invariant": "现场分析资料须保留：旧标识不能作用于新占用",
+      "observable": "取消老 grip 返回 invalid_phase",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "cancel"
+      ],
+      "source_anchors": [
+        "keel/lease.py",
+        "keel/extent_store.py",
+        "keel/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/lease.py",
+          "keel/extent_store.py",
+          "keel/journal.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-receipt",
+      "task_type": "泛Agent需求",
+      "capability_family": "idempotency",
+      "subject": "请求重投",
+      "state": "请求号已有当初确认且路由变更",
+      "invariant": "现场分析资料须保留：原请求返回原回执，变化请求返回冲突",
+      "observable": "换站后回执保持旧站和旧确认号",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "keel/mutations.py",
+        "keel/journal.py",
+        "keel/views.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/mutations.py",
+          "keel/journal.py",
+          "keel/views.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-sequence",
+      "task_type": "泛Agent需求",
+      "capability_family": "concurrency",
+      "subject": "单池写权",
+      "state": "候补站已追齐并与写入争控制锁",
+      "invariant": "现场分析资料须保留：代次推进后新确认从同一连续编号继续",
+      "observable": "换站报告当时确认号，两代回执在同一条链",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "switch"
+      ],
+      "source_anchors": [
+        "keel/handoff.py",
+        "keel/controls.py",
+        "keel/mutations.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/handoff.py",
+          "keel/controls.py",
+          "keel/mutations.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-match",
+      "task_type": "泛Agent需求",
+      "capability_family": "snapshot_consistency",
+      "subject": "候补核验",
+      "state": "销账后活动区段相同但序列有差距",
+      "invariant": "现场分析资料须保留：核验同时比较事件链和当前活动区段",
+      "observable": "活动摘要相同但差异包含 sequence",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "compare"
+      ],
+      "source_anchors": [
+        "keel/comparison.py",
+        "keel/handoff.py",
+        "keel/inspection.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/comparison.py",
+          "keel/handoff.py",
+          "keel/inspection.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-pause",
+      "task_type": "泛Agent需求",
+      "capability_family": "policy_rules",
+      "subject": "镜像暂缓",
+      "state": "当前站继续接收且候补有欠账",
+      "invariant": "现场分析资料须保留：暂停只影响新派送，恢复后候补按顺序补齐",
+      "observable": "暂停的切换报告 mirror_paused，恢复后可通过",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "settings"
+      ],
+      "source_anchors": [
+        "keel/mirror.py",
+        "keel/outbox.py",
+        "keel/settings.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/mirror.py",
+          "keel/outbox.py",
+          "keel/settings.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-choice",
+      "task_type": "泛Agent需求",
+      "capability_family": "policy_rules",
+      "subject": "布局策略",
+      "state": "两个可容纳区间的客体尺寸不同",
+      "invariant": "现场分析资料须保留：仅新回执采用已发布的策略",
+      "observable": "相同 16 单元申请可得到 0 或 96",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "settings"
+      ],
+      "source_anchors": [
+        "keel/placement.py",
+        "keel/settings.py",
+        "keel/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/placement.py",
+          "keel/settings.py",
+          "keel/journal.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-dedup",
+      "task_type": "泛Agent需求",
+      "capability_family": "idempotency",
+      "subject": "运输重放",
+      "state": "目标站已经提交指定序号",
+      "invariant": "现场分析资料须保留：匹配的相同事件只增重投计数",
+      "observable": "双站活动摘要和前缀不变",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "replay"
+      ],
+      "source_anchors": [
+        "keel/replica.py",
+        "keel/replay.py",
+        "keel/bus.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/replica.py",
+          "keel/replay.py",
+          "keel/bus.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-prefix",
+      "task_type": "泛Agent需求",
+      "capability_family": "lineage",
+      "subject": "已确认事件前缀",
+      "state": "分页读取跨越多个页且每条事件有前置摘要",
+      "invariant": "现场分析资料须保留：同一编号不可链接到另一个前置历史",
+      "observable": "驱动逐条复算序列和接受回执",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "evidence"
+      ],
+      "source_anchors": [
+        "keel/evidence.py",
+        "keel/journal.py",
+        "keel/inspection.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/evidence.py",
+          "keel/journal.py",
+          "keel/inspection.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-parallel",
+      "task_type": "泛Agent需求",
+      "capability_family": "concurrency",
+      "subject": "独立池流量",
+      "state": "一个池在候补追平期间切权",
+      "invariant": "现场分析资料须保留：另一池走自己的控制与介质分区",
+      "observable": "深槽池回执时间覆盖层架池的换站窗口",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "parallel"
+      ],
+      "source_anchors": [
+        "keel/traffic.py",
+        "keel/controls.py",
+        "sql/control.sql"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/traffic.py",
+          "keel/controls.py",
+          "sql/control.sql"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-gapread",
+      "task_type": "泛Agent需求",
+      "capability_family": "snapshot_consistency",
+      "subject": "区段观察",
+      "state": "获取快照时其他客户端仍提交动作",
+      "invariant": "现场分析资料须保留：区段、活动摘要、确认号描述同一存储快照",
+      "observable": "布局显示短间隙和当时确认号",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "layout"
+      ],
+      "source_anchors": [
+        "keel/views.py",
+        "keel/db.py",
+        "web/geometry.js"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "keel/views.py",
+          "keel/db.py",
+          "web/geometry.js"
+        ],
+        "functions": []
+      }
+    }
+  ]
+}

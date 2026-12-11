@@ -1,0 +1,355 @@
+{
+  "schema_version": 1,
+  "project_name": "solo-0114-spankeel",
+  "project_shape": "fullstack",
+  "modules": [
+    {
+      "id": "http",
+      "purpose": "校验客户端输入与 HTTP 响应",
+      "paths": [
+        "keel/app.py",
+        "keel/contracts.py",
+        "keel/errors.py",
+        "keel/data_routes.py",
+        "keel/desk_routes.py"
+      ]
+    },
+    {
+      "id": "space",
+      "purpose": "由活动区段计算自由区间与放置决议",
+      "paths": [
+        "keel/geometry.py",
+        "keel/placement.py",
+        "keel/extent_store.py"
+      ]
+    },
+    {
+      "id": "hold",
+      "purpose": "分配标识、期限与持有者状态",
+      "paths": [
+        "keel/lease.py",
+        "keel/mutations.py"
+      ]
+    },
+    {
+      "id": "record",
+      "purpose": "数据库连接、区段与可重投确认历史",
+      "paths": [
+        "keel/db.py",
+        "keel/lifecycle.py",
+        "keel/journal.py",
+        "keel/identity.py",
+        "sql/storage.sql"
+      ]
+    },
+    {
+      "id": "route",
+      "purpose": "单池路由代次、当前站和运行版本",
+      "paths": [
+        "keel/controls.py",
+        "keel/settings.py",
+        "keel/handoff.py",
+        "keel/config.py",
+        "sql/control.sql"
+      ]
+    },
+    {
+      "id": "transport",
+      "purpose": "从持久队列经 Redis 派送、复制及重投",
+      "paths": [
+        "keel/outbox.py",
+        "keel/bus.py",
+        "keel/mirror.py",
+        "keel/replica.py",
+        "keel/replay.py"
+      ]
+    },
+    {
+      "id": "read",
+      "purpose": "采集区段快照、候补核验及可分页证据",
+      "paths": [
+        "keel/views.py",
+        "keel/comparison.py",
+        "keel/inspection.py"
+      ]
+    },
+    {
+      "id": "desk",
+      "purpose": "浏览器可用介质与交接操作",
+      "paths": [
+        "web/index.html",
+        "web/desk.css",
+        "web/geometry.js",
+        "web/http.js",
+        "web/replicas.js",
+        "web/desk.js"
+      ]
+    },
+    {
+      "id": "load",
+      "purpose": "从真实客户端产生时序并复算双站持久事实",
+      "paths": [
+        "keel/client.py",
+        "keel/workloads.py",
+        "keel/traffic.py",
+        "keel/evidence.py",
+        "keel/rehearsal.py"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "reserve",
+      "name": "申请对齐区段",
+      "entry": "POST /api/pools/{pool}/reserve",
+      "module_ids": [
+        "http",
+        "hold",
+        "space",
+        "record",
+        "route"
+      ],
+      "success": "读取当前池策略、检查间隙后持久签收",
+      "failure": "对齐失败时返回 no_aligned_extent",
+      "steps": [
+        "从 POST /api/pools/{pool}/reserve 进入并读取相关池状态",
+        "读取当前池策略、检查间隙后持久签收"
+      ],
+      "verification": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal lifecycle"
+    },
+    {
+      "id": "confirm",
+      "name": "确认暂留",
+      "entry": "POST /api/pools/{pool}/grips/confirm",
+      "module_ids": [
+        "http",
+        "hold",
+        "record",
+        "route"
+      ],
+      "success": "持有者匹配，期限有效，区段转为已确认",
+      "failure": "陌生持有人不能确认",
+      "steps": [
+        "从 POST /api/pools/{pool}/grips/confirm 进入并读取相关池状态",
+        "持有者匹配，期限有效，区段转为已确认"
+      ],
+      "verification": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal lifecycle"
+    },
+    {
+      "id": "release",
+      "name": "归还已确认占用",
+      "entry": "POST /api/pools/{pool}/grips/release",
+      "module_ids": [
+        "http",
+        "hold",
+        "space",
+        "record"
+      ],
+      "success": "只允许已确认持有者归还并腾出间隙",
+      "failure": "错误状态不变更容量",
+      "steps": [
+        "从 POST /api/pools/{pool}/grips/release 进入并读取相关池状态",
+        "只允许已确认持有者归还并腾出间隙"
+      ],
+      "verification": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal lifecycle"
+    },
+    {
+      "id": "sweep",
+      "name": "回收超时暂留",
+      "entry": "POST /api/pools/{pool}/sweep",
+      "module_ids": [
+        "http",
+        "hold",
+        "space",
+        "record"
+      ],
+      "success": "限定数量内依期限回收，避免触碰已确认区段",
+      "failure": "不得回收已确认区段",
+      "steps": [
+        "从 POST /api/pools/{pool}/sweep 进入并读取相关池状态",
+        "限定数量内依期限回收，避免触碰已确认区段"
+      ],
+      "verification": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal lifecycle"
+    },
+    {
+      "id": "cancel",
+      "name": "取消与地址复用",
+      "entry": "POST /api/pools/{pool}/grips/cancel",
+      "module_ids": [
+        "http",
+        "hold",
+        "space",
+        "record"
+      ],
+      "success": "取消以后再分配时使用新持有标识",
+      "failure": "过期与复用窗口不能误改新对象",
+      "steps": [
+        "从 POST /api/pools/{pool}/grips/cancel 进入并读取相关池状态",
+        "取消以后再分配时使用新持有标识"
+      ],
+      "verification": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal lifecycle"
+    },
+    {
+      "id": "receipt",
+      "name": "跨站查阅原回执",
+      "entry": "GET /api/pools/{pool}/receipts/{request}",
+      "module_ids": [
+        "http",
+        "read",
+        "record",
+        "route"
+      ],
+      "success": "新站返回原站历史和原确认号",
+      "failure": "相同请求号改长度返回 request_payload_conflict",
+      "steps": [
+        "从 GET /api/pools/{pool}/receipts/{request} 进入并读取相关池状态",
+        "新站返回原站历史和原确认号"
+      ],
+      "verification": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal traffic"
+    },
+    {
+      "id": "switch",
+      "name": "在线移交单池写权",
+      "entry": "POST /api/pools/{pool}/switch",
+      "module_ids": [
+        "http",
+        "route",
+        "read",
+        "transport",
+        "record"
+      ],
+      "success": "当前历史一致时推进路由代次",
+      "failure": "旧代次的校验请求被拒绝",
+      "steps": [
+        "从 POST /api/pools/{pool}/switch 进入并读取相关池状态",
+        "当前历史一致时推进路由代次"
+      ],
+      "verification": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal traffic"
+    },
+    {
+      "id": "compare",
+      "name": "核验候补进度",
+      "entry": "GET /api/pools/{pool}/compare",
+      "module_ids": [
+        "http",
+        "route",
+        "read",
+        "record"
+      ],
+      "success": "两站快照一起报告事件链、活动摘要及确认号差异",
+      "failure": "漏掉回执时不能切换",
+      "steps": [
+        "从 GET /api/pools/{pool}/compare 进入并读取相关池状态",
+        "两站快照一起报告事件链、活动摘要及确认号差异"
+      ],
+      "verification": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal traffic"
+    },
+    {
+      "id": "settings",
+      "name": "在线发布池设置",
+      "entry": "POST /api/pools/{pool}/settings",
+      "module_ids": [
+        "http",
+        "route",
+        "hold",
+        "space",
+        "transport"
+      ],
+      "success": "版本生效后的申请采用新策略，暂缓状态控制镜像",
+      "failure": "候补落后时不能交权",
+      "steps": [
+        "从 POST /api/pools/{pool}/settings 进入并读取相关池状态",
+        "版本生效后的申请采用新策略，暂缓状态控制镜像"
+      ],
+      "verification": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal placement"
+    },
+    {
+      "id": "replay",
+      "name": "重发确认事件",
+      "entry": "POST /api/pools/{pool}/replay",
+      "module_ids": [
+        "http",
+        "route",
+        "transport",
+        "record"
+      ],
+      "success": "重放已存在的事件只计数",
+      "failure": "同序号的不同内容须拒绝确认",
+      "steps": [
+        "从 POST /api/pools/{pool}/replay 进入并读取相关池状态",
+        "重放已存在的事件只计数"
+      ],
+      "verification": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal traffic"
+    },
+    {
+      "id": "evidence",
+      "name": "核对持久事件与实际回执",
+      "entry": "GET /api/pools/{pool}/replicas/{site}/events",
+      "module_ids": [
+        "http",
+        "read",
+        "record",
+        "load"
+      ],
+      "success": "从候补和当班两站比较确认结果、序号及活动重算",
+      "failure": "相同最终活动区段无法掩盖中间历史缺口",
+      "steps": [
+        "从 GET /api/pools/{pool}/replicas/{site}/events 进入并读取相关池状态",
+        "从候补和当班两站比较确认结果、序号及活动重算"
+      ],
+      "verification": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal traffic"
+    },
+    {
+      "id": "parallel",
+      "name": "两个介质池并发写入",
+      "entry": "POST /api/pools/{pool}/reserve + /switch",
+      "module_ids": [
+        "http",
+        "route",
+        "record",
+        "transport",
+        "load"
+      ],
+      "success": "只切一个池且在两个池看见跨窗成功写入",
+      "failure": "非目标池的流量不能受路由代次推进影响",
+      "steps": [
+        "从 POST /api/pools/{pool}/reserve + /switch 进入并读取相关池状态",
+        "只切一个池且在两个池看见跨窗成功写入"
+      ],
+      "verification": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal traffic"
+    },
+    {
+      "id": "layout",
+      "name": "查看指定对齐下的区段",
+      "entry": "GET /api/pools/{pool}/layout",
+      "module_ids": [
+        "http",
+        "read",
+        "space",
+        "record",
+        "desk"
+      ],
+      "success": "同一快照返回活动占用与每个间隙可容纳的尺寸",
+      "failure": "不同时间的空洞与水位不能组合",
+      "steps": [
+        "从 GET /api/pools/{pool}/layout 进入并读取相关池状态",
+        "同一快照返回活动占用与每个间隙可容纳的尺寸"
+      ],
+      "verification": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal lifecycle"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "authorization",
+      "capacity",
+      "concurrency",
+      "idempotency",
+      "lineage",
+      "policy_rules",
+      "resource_lifecycle",
+      "snapshot_consistency",
+      "state_machine",
+      "time_semantics"
+    ]
+  }
+}

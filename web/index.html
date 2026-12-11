@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>尺隙 · 存储分配交接</title>
+  <link rel="stylesheet" href="/ui/desk.css">
+  <script type="module" src="/ui/desk.js"></script>
+</head>
+<body>
+  <header class="masthead"><div class="shell bar">
+    <div class="brand"><span class="brand-glyph" aria-hidden="true">▥</span><div><h1>尺隙</h1><span>存储分配交接</span></div></div>
+    <button id="refresh" class="quiet" type="button">刷新数据</button>
+  </div></header>
+  <main class="shell">
+    <section class="intro"><div><p class="caption">介质池</p><h2 id="pool-name">层架池</h2></div>
+      <nav aria-label="切换介质池"><button id="shelf" class="pool" type="button" aria-pressed="true">层架池</button><button id="deep" class="pool" type="button" aria-pressed="false">深槽池</button></nav>
+    </section>
+    <p role="status" id="notice" class="notice" hidden></p>
+    <section class="sheet" aria-label="分配状态">
+      <div class="section-heading"><div><h3>区段分布</h3><p id="capacity"></p></div><label>对齐 <select id="alignment"><option>1</option><option selected>16</option><option>64</option><option>256</option></select></label></div>
+      <div id="map" class="map" role="img" aria-label="介质区段分布"></div>
+      <div class="map-footer"><span>0</span><div class="key"><span><i class="free"></i>可用</span><span><i class="held"></i>暂留</span><span><i class="committed"></i>已确认</span></div><span id="map-end"></span></div>
+      <div class="stats"><div><p>可用单元</p><strong id="free">—</strong></div><div><p>最大对齐区段</p><strong id="largest">—</strong></div><div><p>当前确认编号</p><strong id="sequence">—</strong></div></div>
+    </section>
+    <div class="grid">
+      <section class="sheet"><div class="section-heading"><div><h3>站点交接</h3><p id="epoch"></p></div><span id="mirror" class="signal"></span></div>
+        <div id="sites" class="sites"></div>
+        <div class="actions"><button id="compare" type="button" class="secondary">核验双站</button><button id="switch" type="button">交给候补站</button></div>
+      </section>
+      <section class="sheet"><div class="section-heading"><div><h3>运行设置</h3><p id="revision"></p></div></div>
+        <form id="settings"><label for="policy">分配顺序</label><select id="policy"><option value="address">低址优先</option><option value="narrow">最窄间隙优先</option></select>
+          <label class="checkbox"><input type="checkbox" id="paused">暂缓镜像派送</label><div class="actions"><button type="submit" class="secondary">发布设置</button></div></form>
+      </section>
+    </div>
+    <section class="sheet"><div class="section-heading"><h3>交接记录</h3></div><ol id="logs" class="logs"></ol></section>
+  </main>
+</body>
+</html>
