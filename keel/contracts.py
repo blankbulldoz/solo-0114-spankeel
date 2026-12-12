@@ -50,3 +50,33 @@ class Switch(Payload):
 
 class Replay(Payload):
     sequence: int = Field(ge=1)
+
+
+class Clearance(Payload):
+    request: Request
+    lo: int = Field(ge=0)
+    hi: int = Field(ge=1)
+    start_ms: int = Field(ge=0)
+    end_ms: int = Field(ge=1)
+
+    @field_validator('hi')
+    @classmethod
+    def half_open(cls, value, info):
+        lo = info.data.get('lo')
+        if lo is not None and value <= lo:
+            raise ValueError('hi must be greater than lo')
+        return value
+
+    @field_validator('end_ms')
+    @classmethod
+    def window_order(cls, value, info):
+        start = info.data.get('start_ms')
+        if start is not None and value <= start:
+            raise ValueError('end_ms must be greater than start_ms')
+        return value
+
+
+class Maintenance(Payload):
+    request: Request
+    clearance: Request
+    owner: Request

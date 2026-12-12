@@ -17,10 +17,20 @@
       <nav aria-label="切换介质池"><button id="shelf" class="pool" type="button" aria-pressed="true">层架池</button><button id="deep" class="pool" type="button" aria-pressed="false">深槽池</button></nav>
     </section>
     <p role="status" id="notice" class="notice" hidden></p>
+    <section class="sheet" aria-label="清场窗口">
+      <div class="section-heading"><div><h3>介质维护清场</h3><p id="clearance-summary">登记后新申请绕开窗内区段，既有占用照常归还</p></div></div>
+      <form id="clearance-form" class="clearance-form">
+        <label>起始 <input id="cl-lo" type="number" min="0" value="96" required></label>
+        <label>截止地址 <input id="cl-hi" type="number" min="1" value="160" required></label>
+        <label>窗口时长(秒) <input id="cl-seconds" type="number" min="1" max="120" value="20" required></label>
+        <button type="submit" class="secondary">登记清场窗口</button>
+      </form>
+      <div id="clearances" class="clearances"></div>
+    </section>
     <section class="sheet" aria-label="分配状态">
       <div class="section-heading"><div><h3>区段分布</h3><p id="capacity"></p></div><label>对齐 <select id="alignment"><option>1</option><option selected>16</option><option>64</option><option>256</option></select></label></div>
       <div id="map" class="map" role="img" aria-label="介质区段分布"></div>
-      <div class="map-footer"><span>0</span><div class="key"><span><i class="free"></i>可用</span><span><i class="held"></i>暂留</span><span><i class="committed"></i>已确认</span></div><span id="map-end"></span></div>
+      <div class="map-footer"><span>0</span><div class="key"><span><i class="free"></i>可用</span><span><i class="held"></i>暂留</span><span><i class="committed"></i>已确认</span><span><i class="maintenance"></i>维护</span><span><i class="clearance"></i>清场中</span></div><span id="map-end"></span></div>
       <div class="stats"><div><p>可用单元</p><strong id="free">—</strong></div><div><p>最大对齐区段</p><strong id="largest">—</strong></div><div><p>当前确认编号</p><strong id="sequence">—</strong></div></div>
     </section>
     <div class="grid">

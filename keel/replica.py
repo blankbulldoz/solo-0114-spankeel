@@ -1,4 +1,4 @@
-from . import extent_store, journal
+from . import clearance_store, extent_store, journal
 from .config import opposite
 from .db import databases
 from .identity import digest
@@ -20,5 +20,10 @@ def apply(event):
             return
         if sequence != tip['sequence'] + 1 or tip['digest'] != event['parent']:
             raise ValueError(f'{pool} {sequence}: missing or divergent predecessor')
-        extent_store.apply(conn, pool, event['receipt']['changes'])
+        receipt = event['receipt']
+        if 'clearance' in receipt:
+            clearance_store.save(conn, pool, receipt['clearance'])
+        for record in receipt.get('clearance_updates', []):
+            clearance_store.save(conn, pool, record)
+        extent_store.apply(conn, pool, receipt['changes'])
         journal.append(conn, event, replica=True)

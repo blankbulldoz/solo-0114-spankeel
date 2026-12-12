@@ -8,7 +8,7 @@ COLUMNS = sql.SQL(', ').join(map(sql.Identifier, FIELDS))
 
 def live(conn, pool):
     return conn.execute(sql.SQL('SELECT {} FROM extents WHERE pool=%s '
-        "AND phase IN ('held','committed') ORDER BY lo,hi,grip").format(COLUMNS), (pool,)).fetchall()
+        "AND phase IN ('held','committed','maintenance') ORDER BY lo,hi,grip").format(COLUMNS), (pool,)).fetchall()
 
 
 def one(conn, pool, grip):

@@ -1,6 +1,7 @@
 import {api} from './http.js';
 import {drawLayout} from './geometry.js';
 import {drawReplicas, station} from './replicas.js';
+import {bindClearanceForm, drawClearances} from './clearance.js';
 
 const node = id => document.getElementById(id);
 const names = {shelf:'层架池', deep:'深槽池'};
@@ -21,6 +22,7 @@ async function refresh() {
   state = desks.find(item => item.pool === selected);
   drawLayout(layout);
   drawReplicas(state);
+  drawClearances(state, layout, refresh);
   node('policy').value = state.policy;
   node('paused').checked = state.paused;
   node('revision').textContent = `当前版本 ${state.settings_revision}`;
@@ -66,4 +68,5 @@ node('settings').onsubmit = event => {
     notice(`已发布设置版本 ${result.revision}。`);
   });
 };
+bindClearanceForm(() => pool, refresh, text => notice(text));
 run(refresh);

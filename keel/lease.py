@@ -2,9 +2,9 @@ import time
 from uuid import uuid4
 
 from .errors import Rejected
-from .geometry import gaps
+from .geometry import gaps, guarded_clip
 from .placement import choose
-from . import extent_store
+from . import clearance_store, extent_store
 
 
 def clock_ms():
@@ -12,8 +12,9 @@ def clock_ms():
 
 
 def reserve(conn, state, payload, now):
-    available = gaps(extent_store.live(conn, state['pool']), state['capacity'])
-    lo, hi = choose(available, payload['length'], payload['alignment'], state['policy'])
+    windows = clearance_store.active(conn, state['pool'], now)
+    available = guarded_clip(gaps(extent_store.live(conn, state['pool']), state['capacity']), windows)
+    lo, hi = choose(list(available), payload['length'], payload['alignment'], state['policy'])
     return [{'grip': uuid4().hex, 'owner': payload['owner'], 'lo': lo, 'hi': hi,
              'deadline': now + payload['hold_seconds'] * 1000, 'alignment': payload['alignment'],
              'phase': 'held'}]
@@ -22,6 +23,10 @@ def reserve(conn, state, payload, now):
 def transition(extent, owner, action, now):
     if extent['owner'] != owner:
         raise Rejected('wrong_owner')
+    if extent['phase'] == 'maintenance':
+        if action != 'release':
+            raise Rejected('invalid_phase', phase=extent['phase'])
+        return {**extent, 'phase': 'released'}
     if action == 'confirm':
         if extent['phase'] != 'held':
             raise Rejected('invalid_phase', phase=extent['phase'])

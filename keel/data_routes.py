@@ -27,6 +27,21 @@ def change(pool: str, action: Literal['confirm', 'cancel', 'release'], args: con
     return perform(pool, action, args)
 
 
+@router.post('/clearances')
+def register(pool: str, args: contracts.Clearance):
+    return perform(pool, 'clearance_register', args)
+
+
+@router.post('/maintenance/{action}')
+def maintenance(pool: str, action: Literal['claim', 'conclude'], args: contracts.Maintenance):
+    return perform(pool, f'maintenance_{action}' if action == 'claim' else 'clearance_conclude', args)
+
+
+@router.get('/clearances/{request}')
+def clearance(pool: str, request: str):
+    return views.clearance(pool, request)
+
+
 @router.get('/layout')
 def layout(pool: str, alignment: int = Query(16, ge=1, le=1024)):
     if alignment & (alignment - 1):
