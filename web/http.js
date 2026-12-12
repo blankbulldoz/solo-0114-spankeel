@@ -4,6 +4,9 @@ const errors = {
   epoch_changed: '已有其他值班员切换站点，请刷新后核对。',
   settings_changed: '设置已更新，请刷新后重新发布。',
   dependency_unavailable: '存储暂不可用，请稍后重试。',
+  no_group_extent: '整组放不进当前布局，未写入任何一支。',
+  request_payload_conflict: '同一请求号的内容不一致，已拒绝。',
+  no_aligned_extent: '没有满足对齐的空隙。',
 };
 
 export async function api(path, payload) {

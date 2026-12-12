@@ -28,3 +28,10 @@ def gaps(extents, capacity):
         cursor = hi
     if cursor < capacity:
         yield Gap(cursor, capacity)
+
+
+def span(free, lo, hi, alignment):
+    """Whether free address range [lo, hi) lies wholly inside one gap and is aligned."""
+    if lo % alignment:
+        return False
+    return any(gap.lo <= lo and hi <= gap.hi for gap in free)

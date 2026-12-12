@@ -336,6 +336,25 @@
         "同一快照返回活动占用与每个间隙可容纳的尺寸"
       ],
       "verification": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal lifecycle"
+    },
+    {
+      "id": "group",
+      "name": "整组领用与保留连续区段",
+      "entry": "POST /api/pools/{pool}/group",
+      "module_ids": [
+        "http",
+        "hold",
+        "space",
+        "record",
+        "route"
+      ],
+      "success": "整组一个确认号一次落账，并复算下一班仍能领到的连续区段",
+      "failure": "整组放不下时整单 no_group_extent，不留半落",
+      "steps": [
+        "POST /api/pools/{pool}/forecast 在同一快照上复算整组落点与保留区段",
+        "POST /api/pools/{pool}/group 一次领取整组探针"
+      ],
+      "verification": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal group"
     }
   ],
   "complexity": {

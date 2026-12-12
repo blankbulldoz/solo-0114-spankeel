@@ -25,6 +25,11 @@ def elapsed_holds(conn, pool, now, limit):
     return conn.execute(query, (pool, now, limit)).fetchall()
 
 
+def effects(event):
+    """Live extents carried by one journal event."""
+    return event.get('effects', event['receipt']['changes'])
+
+
 def apply(conn, pool, changes):
     for change in changes:
         conn.execute('INSERT INTO extents(pool,grip,owner,lo,hi,alignment,deadline,phase) '

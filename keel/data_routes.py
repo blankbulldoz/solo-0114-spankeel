@@ -17,6 +17,17 @@ def reserve(pool: str, args: contracts.Reservation):
     return perform(pool, 'reserve', args)
 
 
+@router.post('/group')
+def group(pool: str, args: contracts.Group):
+    return perform(pool, 'group', args)
+
+
+@router.post('/forecast')
+def forecast(pool: str, args: contracts.Forecast):
+    body = args.model_dump()
+    return views.forecast(pool, body['probes'], body['alignment'], body['keep_length'], body['preferred_lo'])
+
+
 @router.post('/sweep')
 def sweep(pool: str, args: contracts.Sweep):
     return perform(pool, 'sweep', args)

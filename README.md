@@ -29,7 +29,9 @@ docker compose up -d --build --wait --wait-timeout 45 gateway mirror
 {"request":"field-01","owner":"probe-a","length":33,"alignment":16,"hold_seconds":30}
 ```
 
-回执包含站点、路由代次、布局策略版本、标准确认号和变更区段。随后把回执内的 `grip` 连同同一 `owner`、新 `request` 提交给 `/api/pools/shelf/grips/confirm`。未确认可 `cancel`，已确认可 `release`。`GET /api/pools/shelf/layout?alignment=64` 给出活区段和按指定对齐能容纳的数据量。`POST /api/pools/shelf/sweep` 取 `request` 与 `limit`，按到期时间有界清理；老的确认回执从 `/api/pools/shelf/receipts/{request}` 查阅。回执上的站点记录首次确认时使用的站点，同一次请求号重投沿用原结果。
+整组领取多支探针时改用 `POST /api/pools/shelf/group`，一次提交 `probes` 与 `keep_length`；整组只落一条账，放不下就整单 409，不会半落。`POST /api/pools/shelf/forecast` 在同一份布局快照上复算整组落点与下一班还能整段领到的连续区段。详见 [docs/group.md](docs/group.md)。
+
+回执包含站点、路由代次、布局策略版本、标准确认号和变更区段（整组时有 `group` 字段与每组一支 `grip`）。随后把回执内的 `grip` 连同同一 `owner`、新 `request` 提交给 `/api/pools/shelf/grips/confirm`。未确认可 `cancel`，已确认可 `release`。`GET /api/pools/shelf/layout?alignment=64` 给出活区段和按指定对齐能容纳的数据量。`POST /api/pools/shelf/sweep` 取 `request` 与 `limit`，按到期时间有界清理；老的确认回执从 `/api/pools/shelf/receipts/{request}` 查阅。回执上的站点记录首次确认时使用的站点，同一次请求号重投沿用原结果。
 
 ## 值班路径
 
@@ -44,6 +46,6 @@ KEEL_PORT=18115 docker compose -p spankeel-drill up -d --wait --wait-timeout 45 
 KEEL_PORT=18115 docker compose -p spankeel-drill run --rm -T --no-deps driver
 ```
 
-驱动按顺序复核半开区段及对齐、持有期限、布局策略、镜像暂缓、双站追平、交接、回执重投及事件重放。六个并发客户端持续跨越设置发布和换站请求。JSON 输出包括最初请求的失败数、p99、切换窗口内请求数、确认代次分布及两站事件重算。负载演练的 p99 上限为 250 毫秒。三个步骤可用 `python -m keel.rehearsal lifecycle`、`placement` 或 `traffic` 单独运行。运行失败后应检查活动区段与暂停状态，或用另一个隔离环境重演。
+驱动按顺序复核半开区段及对齐、持有期限、布局策略、镜像暂缓、双站追平、交接、回执重投及事件重放。六个并发客户端持续跨越设置发布和换站请求。JSON 输出包括最初请求的失败数、p99、切换窗口内请求数、确认代次分布及两站事件重算。负载演练的 p99 上限为 250 毫秒。四个步骤可用 `python -m keel.rehearsal lifecycle`、`placement`、`group` 或 `traffic` 单独运行。运行失败后应检查活动区段与暂停状态，或用另一个隔离环境重演。
 
 自动化测试套件延后。详见 [PROJECT_SPEC.md](PROJECT_SPEC.md) 的持久化与部署边界。

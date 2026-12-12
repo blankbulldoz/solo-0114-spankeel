@@ -18,13 +18,17 @@ def event_at(conn, pool, sequence):
     return row['body'] if row else None
 
 
-def make(state, previous, request, fingerprint, action, changes, now):
+def make(state, previous, request, fingerprint, action, changes, now, extra=None, receipt_extra=None):
     sequence = previous['sequence'] + 1
     receipt = {'request': request, 'sequence': sequence, 'epoch': state['epoch'],
                'site': state['active'], 'policy_revision': state['settings_revision'],
                'action': action, 'changes': changes, 'accepted_ms': now}
+    if receipt_extra:
+        receipt = {**receipt, **receipt_extra}
     body = {'pool': state['pool'], 'origin': state['active'], 'receipt': receipt,
             'fingerprint': fingerprint, 'parent': previous['digest']}
+    if extra:
+        body = {**extra, **body}
     return {**body, 'digest': digest(body)}
 
 

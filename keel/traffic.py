@@ -8,26 +8,45 @@ from .client import expect, request, token, until
 from .evidence import reconcile
 from .workloads import convergence as converge, reserve, setting
 
+PROBES = [{'length': length, 'alignment': 16} for length in (33, 17, 64, 11, 29, 23, 48, 80)]
+
 
 def lane(pool, worker, stop):
     base = f'/pools/{pool}'
     owner = token(f'writer-{worker}')
     samples = []
+    cycle = {'number': 0}
 
     def send(route, fields, label):
-        args = {**fields, 'owner':owner, 'request':token(label)}
+        args = {**fields, 'owner': owner, 'request': token(label)}
         started = time.time_ns()
         status, result = request(f'{base}/{route}', args)
         ended = time.time_ns()
         samples.append((started, ended, status, result))
+        if status == 409 and result.get('error') == 'no_group_extent' and label == 'group':
+            return None
         if status != 200 or result.get('repeated'):
             raise RuntimeError(f'unexpected first response: {status} {result}')
         return result
+
+    def band():
+        # A whole probe group, kept clear of both pools' steady reserve traffic.
+        taken = send('group', {'probes': PROBES, 'alignment': 16, 'keep_length': 112,
+                               'hold_seconds': 30}, 'group')
+        if not taken:
+            return
+        for extent in taken['changes']:
+            send('grips/confirm', {'grip': extent['grip']}, 'commit')
+        for extent in taken['changes']:
+            send('grips/release', {'grip': extent['grip']}, 'drop')
 
     # Stagger clients so a switch can land inside an active request window.
     stop.wait(worker * 0.013)
     interval = 0.105 if pool == "shelf" else 0.008
     while not stop.is_set():
+        cycle['number'] += 1
+        if pool == 'shelf' and worker == 0 and (cycle['number'] == 1 or cycle['number'] % 5 == 0):
+            band()
         held = send('reserve', {'length':11+worker,'alignment':16,'hold_seconds':30}, 'hold')
         grip = held['changes'][0]['grip']
         send('grips/confirm', {'grip':grip}, 'commit')
@@ -119,8 +138,19 @@ def run():
     shelf = [row[3] for row in samples['shelf']]
     assert any(row['policy_revision'] == paused['revision'] for row in shelf)
     assert any(row['policy_revision'] == resumed['revision'] for row in shelf)
+    grouped = [row for row in shelf if row.get('action') == 'group' and row.get('group')]
+    assert grouped, 'no whole group completed under traffic'
+    assert all(row['group']['members'] == len(row['changes']) == 8 for row in grouped)
+    assert all(row['group']['kept'] is None or row['group']['kept'][0] % 16 == 0 for row in grouped)
+    moved = [row for row in shelf if row.get('action') == 'group' and row.get('group')
+             and row['epoch'] == start['epoch']]
+    assert moved, 'no whole group closed before handoff'
+    for result in moved[:3]:
+        receipt = expect(f'{base}/receipts/{result["request"]}')
+        assert receipt == {key: value for key, value in result.items() if key != 'repeated'}
     return {'requests':len(latencies),'unexpected_first_failures':0,'p99_ms':p99,'budget_ms':250,
+            'groups':len(grouped),'group_receipts_checked':len(moved[:3]),
+            'group_epochs':sorted({row['epoch'] for row in grouped}),
             'switch':switched,'paused_at':paused['occurred'],'resumed_at':resumed['occurred'],
             'at_switch':cross,'at_reload':reload_windows,
             'lag_while_paused':mismatch['replicas'],'after_replay':replayed['replicas'], 'checks':checks}
-

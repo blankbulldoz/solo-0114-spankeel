@@ -3,7 +3,7 @@ from uuid import uuid4
 
 from .errors import Rejected
 from .geometry import gaps
-from .placement import choose
+from .placement import carve, choose
 from . import extent_store
 
 
@@ -17,6 +17,21 @@ def reserve(conn, state, payload, now):
     return [{'grip': uuid4().hex, 'owner': payload['owner'], 'lo': lo, 'hi': hi,
              'deadline': now + payload['hold_seconds'] * 1000, 'alignment': payload['alignment'],
              'phase': 'held'}]
+
+
+def group(conn, state, payload, now):
+    ordered = sorted(({'length': probe['length'], 'alignment': probe['alignment']}
+                      for probe in payload['probes']), key=lambda item: (-item['length'], -item['alignment']))
+    keep = payload['keep_length']
+    preferred = None
+    if keep and payload.get('preferred_lo') is not None:
+        preferred = (payload['preferred_lo'], payload['preferred_lo'] + keep)
+    seated, kept = carve(extent_store.live(conn, state['pool']), state['capacity'], ordered,
+                         payload['alignment'], keep=keep, preferred=preferred)
+    deadline = now + payload['hold_seconds'] * 1000
+    return [{'grip': uuid4().hex, 'owner': payload['owner'], 'lo': lo, 'hi': lo + item['length'],
+             'deadline': deadline, 'alignment': item['alignment'], 'phase': 'held'}
+            for item, lo in seated], kept
 
 
 def transition(extent, owner, action, now):

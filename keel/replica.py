@@ -20,5 +20,5 @@ def apply(event):
             return
         if sequence != tip['sequence'] + 1 or tip['digest'] != event['parent']:
             raise ValueError(f'{pool} {sequence}: missing or divergent predecessor')
-        extent_store.apply(conn, pool, event['receipt']['changes'])
+        extent_store.apply(conn, pool, extent_store.effects(event))
         journal.append(conn, event, replica=True)

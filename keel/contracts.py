@@ -27,6 +27,49 @@ class Reservation(Payload):
         return value
 
 
+class Probe(Payload):
+    length: int = Field(ge=1, le=8192)
+    alignment: int = Field(ge=1, le=1024)
+
+    @field_validator('alignment')
+    @classmethod
+    def power_of_two(cls, value):
+        if value & (value - 1):
+            raise ValueError('alignment must be a power of two')
+        return value
+
+
+class Group(Payload):
+    request: Request
+    owner: Request
+    probes: list[Probe] = Field(min_length=1, max_length=64)
+    alignment: int = Field(ge=1, le=1024)
+    hold_seconds: int = Field(ge=1, le=120)
+    keep_length: int = Field(default=0, ge=0, le=8192)
+    preferred_lo: int | None = Field(default=None, ge=0)
+
+    @field_validator('alignment')
+    @classmethod
+    def power_of_two(cls, value):
+        if value & (value - 1):
+            raise ValueError('alignment must be a power of two')
+        return value
+
+
+class Forecast(Payload):
+    probes: list[Probe] = Field(min_length=1, max_length=64)
+    alignment: int = Field(default=16, ge=1, le=1024)
+    keep_length: int = Field(default=0, ge=0, le=8192)
+    preferred_lo: int | None = Field(default=None, ge=0)
+
+    @field_validator('alignment')
+    @classmethod
+    def power_of_two(cls, value):
+        if value & (value - 1):
+            raise ValueError('alignment must be a power of two')
+        return value
+
+
 class Change(Payload):
     request: Request
     owner: Request

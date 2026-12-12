@@ -18,6 +18,11 @@ def chain(base, site):
         after = batch[-1]['receipt']['sequence']
 
 
+def live_effects(event):
+    """Live extents carried by one event; group orders record them outside the receipt."""
+    return event.get('effects', event['receipt']['changes'])
+
+
 def reconcile(base, capacity, accepted):
     left = chain(base, 'flint')
     right = chain(base, 'mica')
@@ -32,7 +37,7 @@ def reconcile(base, capacity, accepted):
         assert previous == digest({k:v for k,v in event.items() if k != 'digest'})
         seen.add(result['request'])
         receipts[result['request']] = result
-        for extent in result['changes']:
+        for extent in live_effects(event):
             if extent['phase'] in ('expired', 'released'):
                 occupied.pop(extent['grip'])
             else:
