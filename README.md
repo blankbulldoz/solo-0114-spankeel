@@ -46,4 +46,16 @@ KEEL_PORT=18115 docker compose -p spankeel-drill run --rm -T --no-deps driver
 
 驱动按顺序复核半开区段及对齐、持有期限、布局策略、镜像暂缓、双站追平、交接、回执重投及事件重放。六个并发客户端持续跨越设置发布和换站请求。JSON 输出包括最初请求的失败数、p99、切换窗口内请求数、确认代次分布及两站事件重算。负载演练的 p99 上限为 250 毫秒。三个步骤可用 `python -m keel.rehearsal lifecycle`、`placement` 或 `traffic` 单独运行。运行失败后应检查活动区段与暂停状态，或用另一个隔离环境重演。
 
+## 接班作业单
+
+`drill/HANDOVER.md` 是换站后等候班组领用原持有人交还地址的接班作业单。两个分支从同一初始布局和同一份等候单起步：`handover-a` 的归还已有回执，领取首选地址并交出原归还回执与两站确认位置；`handover-b` 的归还从未落账，首选地址仍被未收回的原确认挡住，只能领取现场可兑现的备选。`handover-audit-a` / `handover-audit-b` 只读复查两站事件链与固定请求号回执。用独立环境运行：
+
+```sh
+drill/handover.sh up
+drill/handover.sh a && drill/handover.sh audit-a
+drill/handover.sh reset
+drill/handover.sh b && drill/handover.sh audit-b
+drill/handover.sh down
+```
+
 自动化测试套件延后。详见 [PROJECT_SPEC.md](PROJECT_SPEC.md) 的持久化与部署边界。
