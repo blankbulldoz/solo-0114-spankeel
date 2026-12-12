@@ -4,6 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 Request = Annotated[str, Field(pattern=r'^[a-zA-Z0-9_-]{1,64}$')]
 Grip = Annotated[str, Field(pattern=r'^[a-f0-9]{32}$')]
+Credential = Annotated[str, Field(pattern=r'^[a-f0-9]{32}$')]
 Site = Literal['flint', 'mica']
 Policy = Literal['address', 'narrow']
 
@@ -31,6 +32,7 @@ class Change(Payload):
     request: Request
     owner: Request
     grip: Grip
+    work_token: Credential | None = None
 
 
 class Sweep(Payload):

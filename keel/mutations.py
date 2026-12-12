@@ -10,7 +10,7 @@ def plan_changes(conn, state, action, payload, now):
         return lease.reserve(conn, state, payload, now)
     if action == 'sweep':
         return lease.expire(conn, pool, payload['limit'], now)
-    return [lease.transition(extent_store.one(conn, pool, payload['grip']), payload['owner'], action, now)]
+    return [lease.transition(extent_store.one(conn, pool, payload['grip']), payload, action, now)]
 
 
 def write(pool, action, request, payload):

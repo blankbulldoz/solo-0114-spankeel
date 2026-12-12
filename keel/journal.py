@@ -41,3 +41,11 @@ def append(conn, event, *, replica):
 def from_sequence(conn, pool, after, limit):
     return [row['body'] for row in conn.execute('SELECT body FROM journal WHERE pool=%s AND sequence>%s '
                             'ORDER BY sequence LIMIT %s', (pool, after, limit)).fetchall()]
+
+
+def for_grip(conn, pool, grip):
+    rows = conn.execute("SELECT body FROM journal WHERE pool=%s AND body->'receipt'->'changes' @> %s "
+                        'ORDER BY sequence', (pool, Jsonb([{'grip': grip}]))).fetchall()
+    return [{'request': body['receipt']['request'], 'action': body['receipt']['action'],
+             'sequence': body['receipt']['sequence'], 'site': body['receipt']['site'],
+             'epoch': body['receipt']['epoch']} for row in rows for body in [row['body']]]

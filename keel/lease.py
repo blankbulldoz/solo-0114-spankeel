@@ -14,19 +14,30 @@ def clock_ms():
 def reserve(conn, state, payload, now):
     available = gaps(extent_store.live(conn, state['pool']), state['capacity'])
     lo, hi = choose(available, payload['length'], payload['alignment'], state['policy'])
+    deadline = now + payload['hold_seconds'] * 1000
     return [{'grip': uuid4().hex, 'owner': payload['owner'], 'lo': lo, 'hi': hi,
-             'deadline': now + payload['hold_seconds'] * 1000, 'alignment': payload['alignment'],
-             'phase': 'held'}]
+             'deadline': deadline, 'return_by': deadline + payload['hold_seconds'] * 1000,
+             'work_token': uuid4().hex, 'confirmed_late': False,
+             'alignment': payload['alignment'], 'phase': 'held'}]
 
 
-def transition(extent, owner, action, now):
-    if extent['owner'] != owner:
+def transition(extent, payload, action, now):
+    if extent['owner'] != payload['owner']:
         raise Rejected('wrong_owner')
     if action == 'confirm':
         if extent['phase'] != 'held':
             raise Rejected('invalid_phase', phase=extent['phase'])
+        credential = payload.get('work_token')
         if extent['deadline'] <= now:
-            raise Rejected('hold_elapsed')
+            if credential is None:
+                raise Rejected('hold_elapsed')
+            if credential != extent['work_token']:
+                raise Rejected('wrong_credential')
+            if extent['return_by'] <= now:
+                raise Rejected('return_elapsed')
+            return {**extent, 'phase': 'committed', 'confirmed_late': True}
+        if credential is not None and credential != extent['work_token']:
+            raise Rejected('wrong_credential')
         return {**extent, 'phase': 'committed'}
     required = 'held' if action == 'cancel' else 'committed'
     if extent['phase'] != required:

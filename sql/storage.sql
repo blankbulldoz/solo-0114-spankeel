@@ -12,9 +12,15 @@ CREATE TABLE IF NOT EXISTS extents (
     hi BIGINT NOT NULL CHECK (hi > lo AND lo >= 0),
     alignment INTEGER NOT NULL CHECK (alignment > 0 AND lo % alignment = 0),
     deadline BIGINT NOT NULL,
+    return_by BIGINT NOT NULL DEFAULT 0,
+    work_token TEXT NOT NULL DEFAULT '',
+    confirmed_late BOOLEAN NOT NULL DEFAULT FALSE,
     phase TEXT NOT NULL CHECK (phase IN ('held','committed','released','expired')),
     PRIMARY KEY (pool, grip)
 );
+ALTER TABLE extents ADD COLUMN IF NOT EXISTS return_by BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE extents ADD COLUMN IF NOT EXISTS work_token TEXT NOT NULL DEFAULT '';
+ALTER TABLE extents ADD COLUMN IF NOT EXISTS confirmed_late BOOLEAN NOT NULL DEFAULT FALSE;
 CREATE INDEX IF NOT EXISTS extents_live ON extents(pool, lo, hi) WHERE phase IN ('held','committed');
 CREATE INDEX IF NOT EXISTS extents_deadline ON extents(pool, deadline, grip) WHERE phase = 'held';
 CREATE TABLE IF NOT EXISTS journal (

@@ -9,8 +9,10 @@ def reserve(base, owner, length, alignment=1, hold_seconds=30):
     return args, expect(f'{base}/reserve', args)
 
 
-def change(base, action, extent, **kwargs):
+def change(base, action, extent, credential=None, **kwargs):
     body = {'request': token(action), 'owner': extent['owner'], 'grip': extent['grip']}
+    if credential is not None:
+        body['work_token'] = credential
     return expect(f'{base}/grips/{action}', body, **kwargs)
 
 
@@ -57,9 +59,54 @@ def lifecycle():
     assert reuse['changes'][0]['grip'] != expiry_extent['grip']
     change(base, 'cancel', expiry_extent, status=409, code='invalid_phase')
     change(base, 'cancel', reuse['changes'][0])
+    # A probe that started work while disconnected confirms late with its work credential.
+    _, working = reserve(base, owner, 21, 1, 1)
+    late = working['changes'][0]
+    time.sleep(1.05)
+    change(base, 'confirm', late, status=409, code='hold_elapsed')
+    change(base, 'confirm', late, credential='0' * 32, status=409, code='wrong_credential')
+    confirmed = change(base, 'confirm', late, credential=late['work_token'])
+    assert confirmed['changes'][0]['confirmed_late']
+    audit = expect(f'{base}/grips/{late["grip"]}')
+    assert audit['work_token'] == late['work_token'] and audit['phase'] == 'committed'
+    assert audit['confirmed_late'] and audit['return_by'] == late['return_by']
+    assert [row['action'] for row in audit['requests']] == ['reserve', 'confirm']
+    change(base, 'release', late)
+    # Past the return window even a valid credential is refused, and the hold sweeps as usual.
+    _, stale = reserve(base, owner, 21, 1, 1)
+    stale_extent = stale['changes'][0]
+    time.sleep(2.1)
+    change(base, 'confirm', stale_extent, credential=stale_extent['work_token'],
+           status=409, code='return_elapsed')
+    swept_stale = expect(f'{base}/sweep', {'request': token('sweep'), 'limit': 1})
+    assert [row['grip'] for row in swept_stale['changes']] == [stale_extent['grip']]
+    # Two generations of handshake on the same address: the older credential cannot occupy it.
+    _, first_gen = reserve(base, owner, 24, 1, 1)
+    old = first_gen['changes'][0]
+    time.sleep(1.05)
+    swept_old = expect(f'{base}/sweep', {'request': token('sweep'), 'limit': 1})
+    assert [row['grip'] for row in swept_old['changes']] == [old['grip']]
+    _, second_gen = reserve(base, token('probe'), 24, 1, 30)
+    current = second_gen['changes'][0]
+    assert current['lo'] == old['lo'] and current['grip'] != old['grip']
+    assert current['owner'] != old['owner']
+    change(base, 'confirm', old, credential=old['work_token'], status=409, code='invalid_phase')
+    change(base, 'confirm', current, credential=old['work_token'], status=409, code='wrong_credential')
+    holder = expect(f'{base}/grips/{current["grip"]}')
+    assert holder['phase'] == 'held' and holder['lo'] == old['lo']
+    on_time = change(base, 'confirm', current, credential=current['work_token'])
+    assert not on_time['changes'][0]['confirmed_late']
+    change(base, 'release', current)
+    expect(f'{base}/grips/{"0" * 32}', status=404, code='unknown_grip')
     return {'first': [a['lo'],a['hi']], 'aligned':[b['lo'],b['hi']], 'blocked_hole':[33,64],
             'raw_free':layout['free'], 'largest_aligned':layout['largest_aligned'],
-            'swept':swept['sequence'], 'reuse':reuse['changes'][0]['lo'], 'stale_handle_rejected':True}
+            'swept':swept['sequence'], 'reuse':reuse['changes'][0]['lo'], 'stale_handle_rejected':True,
+            'late_confirm':{'sequence':confirmed['sequence'], 'return_by':late['return_by'],
+                            'audit':[row['request'] for row in audit['requests']]},
+            'return_window_closed':stale_extent['grip'],
+            'generations':{'previous_grip':old['grip'], 'current_grip':current['grip'],
+                           'address':current['lo'], 'stale_credential_rejected':True,
+                           'holder_undisturbed':True}}
 
 
 def placement():

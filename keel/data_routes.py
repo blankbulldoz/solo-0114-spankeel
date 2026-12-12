@@ -37,3 +37,8 @@ def layout(pool: str, alignment: int = Query(16, ge=1, le=1024)):
 @router.get('/receipts/{request}')
 def receipt(pool: str, request: str):
     return views.receipt(pool, request)
+
+
+@router.get('/grips/{grip}')
+def grip(pool: str, grip: contracts.Grip):
+    return views.grip(pool, grip)

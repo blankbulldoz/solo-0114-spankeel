@@ -32,3 +32,11 @@ def receipt(pool, request):
             if not row:
                 raise Rejected('unknown_request', 404)
             return row['body']['receipt']
+
+
+def grip(pool, grip):
+    with databases.connection('control') as control:
+        state = controls.get(control, pool)
+        with databases.connection(state['active'], snapshot=True) as store:
+            extent = extent_store.one(store, pool, grip)
+            return {**extent, 'requests': journal.for_grip(store, pool, grip)}

@@ -2,7 +2,8 @@ from psycopg import sql
 
 from .errors import Rejected
 
-FIELDS = ('grip', 'owner', 'lo', 'hi', 'alignment', 'deadline', 'phase')
+FIELDS = ('grip', 'owner', 'lo', 'hi', 'alignment', 'deadline', 'return_by', 'work_token',
+          'confirmed_late', 'phase')
 COLUMNS = sql.SQL(', ').join(map(sql.Identifier, FIELDS))
 
 
@@ -27,7 +28,8 @@ def elapsed_holds(conn, pool, now, limit):
 
 def apply(conn, pool, changes):
     for change in changes:
-        conn.execute('INSERT INTO extents(pool,grip,owner,lo,hi,alignment,deadline,phase) '
-                     'VALUES (%s,%s,%s,%s,%s,%s,%s,%s) '
-                     'ON CONFLICT (pool,grip) DO UPDATE SET phase=EXCLUDED.phase',
+        conn.execute('INSERT INTO extents(pool,grip,owner,lo,hi,alignment,deadline,return_by,work_token,'
+                     'confirmed_late,phase) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) '
+                     'ON CONFLICT (pool,grip) DO UPDATE SET phase=EXCLUDED.phase, '
+                     'confirmed_late=EXCLUDED.confirmed_late',
                      (pool, *(change[key] for key in FIELDS)))
