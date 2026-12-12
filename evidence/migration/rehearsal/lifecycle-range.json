@@ -1,0 +1,1 @@
+{"workflow": "lifecycle", "first": [0, 33], "aligned": [64, 128], "blocked_hole": [33, 64], "raw_free": 3999, "largest_aligned": 3968, "swept": 93, "reuse": 0, "stale_handle_rejected": true}

@@ -1,0 +1,20 @@
+{
+  "site": "mica",
+  "epoch": 1,
+  "action": "reserve",
+  "changes": [
+    {
+      "hi": 64,
+      "lo": 0,
+      "grip": "0b1a730819354bffa8f2643379b6aae8",
+      "owner": "r006seed",
+      "phase": "held",
+      "deadline": 1797052648492,
+      "alignment": 64
+    }
+  ],
+  "request": "r006s-d1-d0",
+  "sequence": 1,
+  "accepted_ms": 1797052528492,
+  "policy_revision": 1
+}

@@ -1,0 +1,210 @@
+{
+  "phase": "final",
+  "item_by_item_identical": true,
+  "rows": [
+    {
+      "label": "hole-exact-31",
+      "before": {
+        "http_status": 200,
+        "error": null,
+        "boundary": [
+          33,
+          64
+        ]
+      },
+      "after": {
+        "http_status": 200,
+        "error": null,
+        "boundary": [
+          33,
+          64
+        ]
+      },
+      "boundary_identical": true,
+      "canonical_geometry_ok": true
+    },
+    {
+      "label": "hole-too-small-32",
+      "before": {
+        "http_status": 200,
+        "error": null,
+        "boundary": [
+          192,
+          224
+        ]
+      },
+      "after": {
+        "http_status": 200,
+        "error": null,
+        "boundary": [
+          192,
+          224
+        ]
+      },
+      "boundary_identical": true,
+      "canonical_geometry_ok": true
+    },
+    {
+      "label": "hole-align64-blocked",
+      "before": {
+        "http_status": 200,
+        "error": null,
+        "boundary": [
+          192,
+          193
+        ]
+      },
+      "after": {
+        "http_status": 200,
+        "error": null,
+        "boundary": [
+          192,
+          193
+        ]
+      },
+      "boundary_identical": true,
+      "canonical_geometry_ok": true
+    },
+    {
+      "label": "align32-big-gap",
+      "before": {
+        "http_status": 200,
+        "error": null,
+        "boundary": [
+          192,
+          224
+        ]
+      },
+      "after": {
+        "http_status": 200,
+        "error": null,
+        "boundary": [
+          192,
+          224
+        ]
+      },
+      "boundary_identical": true,
+      "canonical_geometry_ok": true
+    },
+    {
+      "label": "hole-align16-slice",
+      "before": {
+        "http_status": 200,
+        "error": null,
+        "boundary": [
+          48,
+          64
+        ]
+      },
+      "after": {
+        "http_status": 200,
+        "error": null,
+        "boundary": [
+          48,
+          64
+        ]
+      },
+      "boundary_identical": true,
+      "canonical_geometry_ok": true
+    },
+    {
+      "label": "align16-17-skips-hole",
+      "before": {
+        "http_status": 200,
+        "error": null,
+        "boundary": [
+          192,
+          209
+        ]
+      },
+      "after": {
+        "http_status": 200,
+        "error": null,
+        "boundary": [
+          192,
+          209
+        ]
+      },
+      "boundary_identical": true,
+      "canonical_geometry_ok": true
+    },
+    {
+      "label": "align64-64-big",
+      "before": {
+        "http_status": 200,
+        "error": null,
+        "boundary": [
+          192,
+          256
+        ]
+      },
+      "after": {
+        "http_status": 200,
+        "error": null,
+        "boundary": [
+          192,
+          256
+        ]
+      },
+      "boundary_identical": true,
+      "canonical_geometry_ok": true
+    },
+    {
+      "label": "big-gap-exact-3904",
+      "before": {
+        "http_status": 200,
+        "error": null,
+        "boundary": [
+          192,
+          4096
+        ]
+      },
+      "after": {
+        "http_status": 200,
+        "error": null,
+        "boundary": [
+          192,
+          4096
+        ]
+      },
+      "boundary_identical": true,
+      "canonical_geometry_ok": true
+    },
+    {
+      "label": "beyond-capacity-reject",
+      "before": {
+        "http_status": 409,
+        "error": "no_aligned_extent",
+        "boundary": null
+      },
+      "after": {
+        "http_status": 409,
+        "error": "no_aligned_extent",
+        "boundary": null
+      },
+      "boundary_identical": true,
+      "canonical_geometry_ok": true
+    },
+    {
+      "label": "align1024-jump",
+      "before": {
+        "http_status": 200,
+        "error": null,
+        "boundary": [
+          1024,
+          2048
+        ]
+      },
+      "after": {
+        "http_status": 200,
+        "error": null,
+        "boundary": [
+          1024,
+          2048
+        ]
+      },
+      "boundary_identical": true,
+      "canonical_geometry_ok": true
+    }
+  ]
+}

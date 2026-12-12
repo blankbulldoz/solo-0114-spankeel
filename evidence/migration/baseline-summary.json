@@ -1,0 +1,19 @@
+{
+  "baseline_ns": 1797052529059472236,
+  "battery_cases": 10,
+  "canonical_hole": [
+    33,
+    64
+  ],
+  "canonical_adjacent_pair": [
+    [
+      128,
+      160
+    ],
+    [
+      160,
+      192
+    ]
+  ],
+  "evidence_dir": "/workspace/evidence/migration"
+}

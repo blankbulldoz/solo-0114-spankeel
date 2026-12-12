@@ -1,0 +1,90 @@
+{
+  "phase": "after-rollback",
+  "geometry_item_by_item_identical": true,
+  "views": [
+    {
+      "pool": "shelf",
+      "alignment": 1,
+      "identical": true,
+      "diffs": {}
+    },
+    {
+      "pool": "shelf",
+      "alignment": 2,
+      "identical": true,
+      "diffs": {}
+    },
+    {
+      "pool": "shelf",
+      "alignment": 4,
+      "identical": true,
+      "diffs": {}
+    },
+    {
+      "pool": "shelf",
+      "alignment": 8,
+      "identical": true,
+      "diffs": {}
+    },
+    {
+      "pool": "shelf",
+      "alignment": 16,
+      "identical": true,
+      "diffs": {}
+    },
+    {
+      "pool": "shelf",
+      "alignment": 32,
+      "identical": true,
+      "diffs": {}
+    },
+    {
+      "pool": "shelf",
+      "alignment": 64,
+      "identical": true,
+      "diffs": {}
+    },
+    {
+      "pool": "shelf",
+      "alignment": 128,
+      "identical": true,
+      "diffs": {}
+    },
+    {
+      "pool": "shelf",
+      "alignment": 256,
+      "identical": true,
+      "diffs": {}
+    },
+    {
+      "pool": "shelf",
+      "alignment": 512,
+      "identical": true,
+      "diffs": {}
+    },
+    {
+      "pool": "shelf",
+      "alignment": 1024,
+      "identical": true,
+      "diffs": {}
+    },
+    {
+      "pool": "deep",
+      "alignment": 1,
+      "identical": true,
+      "diffs": {}
+    },
+    {
+      "pool": "deep",
+      "alignment": 16,
+      "identical": true,
+      "diffs": {}
+    },
+    {
+      "pool": "deep",
+      "alignment": 64,
+      "identical": true,
+      "diffs": {}
+    }
+  ]
+}

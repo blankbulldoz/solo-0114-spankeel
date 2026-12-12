@@ -1,0 +1,41 @@
+{
+  "pool": "deep",
+  "capacity": 8192,
+  "active": "mica",
+  "epoch": 1,
+  "policy": "address",
+  "settings_revision": 1,
+  "paused": false,
+  "alignment": 16,
+  "sequence": 1458,
+  "extents": [
+    {
+      "grip": "0b1a730819354bffa8f2643379b6aae8",
+      "owner": "r006seed",
+      "lo": 0,
+      "hi": 64,
+      "alignment": 64,
+      "deadline": 1797052648492,
+      "phase": "committed"
+    },
+    {
+      "grip": "9f9ac2f1c3fa45bf8d7f147574299e0b",
+      "owner": "r006seed",
+      "lo": 64,
+      "hi": 80,
+      "alignment": 16,
+      "deadline": 1797052648512,
+      "phase": "held"
+    }
+  ],
+  "gaps": [
+    {
+      "lo": 80,
+      "hi": 8192,
+      "aligned_room": 8112
+    }
+  ],
+  "free": 8112,
+  "largest_aligned": 8112,
+  "extent_digest": "2af25bdbf0609d87c4fbc9c9ada9ca314018c911938658656867c339ba106de6"
+}

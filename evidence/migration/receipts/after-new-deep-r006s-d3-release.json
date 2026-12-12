@@ -1,0 +1,20 @@
+{
+  "site": "mica",
+  "epoch": 1,
+  "action": "release",
+  "changes": [
+    {
+      "hi": 96,
+      "lo": 80,
+      "grip": "00a9b093155d40bbb3da7d1ccd5b0972",
+      "owner": "r006seed",
+      "phase": "released",
+      "deadline": 1797052648521,
+      "alignment": 16
+    }
+  ],
+  "request": "r006s-d3-release",
+  "sequence": 6,
+  "accepted_ms": 1797052528541,
+  "policy_revision": 1
+}

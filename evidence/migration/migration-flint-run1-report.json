@@ -1,0 +1,124 @@
+{
+  "site": "flint",
+  "stages": [
+    {
+      "stage": "add",
+      "span_column_existed": false,
+      "rows_backfilled": 854,
+      "trigger": "extents_span_sync"
+    },
+    {
+      "stage": "enforce",
+      "parity_constraint_created": true,
+      "overlap_constraint_created": true
+    },
+    {
+      "stage": "cutover"
+    }
+  ],
+  "started_ns": 1797052722231743340,
+  "run_id": 1,
+  "finished_ns": 1797052722281846925,
+  "verification": {
+    "site": "flint",
+    "span_type": "int4range",
+    "total_rows": 854,
+    "ranged_rows": 854,
+    "parity_rows": 854,
+    "live_rows": 6,
+    "overlapping_live_pairs": [],
+    "constraints": [
+      {
+        "name": "extents_check",
+        "type": "c",
+        "definition": "CHECK (((hi > lo) AND (lo >= 0)))"
+      },
+      {
+        "name": "extents_check1",
+        "type": "c",
+        "definition": "CHECK (((alignment > 0) AND ((lo % (alignment)::bigint) = 0)))"
+      },
+      {
+        "name": "extents_live_no_overlap_excl",
+        "type": "x",
+        "definition": "EXCLUDE USING gist (pool WITH =, span WITH &&) WHERE ((phase = ANY (ARRAY['held'::text, 'committed'::text])))"
+      },
+      {
+        "name": "extents_phase_check",
+        "type": "c",
+        "definition": "CHECK ((phase = ANY (ARRAY['held'::text, 'committed'::text, 'released'::text, 'expired'::text])))"
+      },
+      {
+        "name": "extents_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (pool, grip)"
+      },
+      {
+        "name": "extents_pool_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (pool) REFERENCES tips(pool)"
+      },
+      {
+        "name": "extents_span_parity_check",
+        "type": "c",
+        "definition": "CHECK (((lower(span) = (lo)::integer) AND (upper(span) = (hi)::integer) AND lower_inc(span) AND (NOT upper_inc(span))))"
+      }
+    ],
+    "indexes": [
+      {
+        "name": "extents_deadline",
+        "definition": "CREATE INDEX extents_deadline ON public.extents USING btree (pool, deadline, grip) WHERE (phase = 'held'::text)"
+      },
+      {
+        "name": "extents_live",
+        "definition": "CREATE INDEX extents_live ON public.extents USING btree (pool, lo, hi) WHERE (phase = ANY (ARRAY['held'::text, 'committed'::text]))"
+      },
+      {
+        "name": "extents_live_no_overlap_excl",
+        "definition": "CREATE INDEX extents_live_no_overlap_excl ON public.extents USING gist (pool, span) WHERE (phase = ANY (ARRAY['held'::text, 'committed'::text]))"
+      },
+      {
+        "name": "extents_pkey",
+        "definition": "CREATE UNIQUE INDEX extents_pkey ON public.extents USING btree (pool, grip)"
+      }
+    ],
+    "migration_runs": [
+      {
+        "id": 1,
+        "stage": "add+enforce+cutover",
+        "status": "succeeded",
+        "started_at": "2026-12-12T05:18:42.235510+00:00",
+        "finished_at": "2026-12-12T05:18:42.282163+00:00",
+        "detail": {
+          "site": "flint",
+          "run_id": 1,
+          "stages": [
+            {
+              "stage": "add",
+              "trigger": "extents_span_sync",
+              "rows_backfilled": 854,
+              "span_column_existed": false
+            },
+            {
+              "stage": "enforce",
+              "parity_constraint_created": true,
+              "overlap_constraint_created": true
+            },
+            {
+              "stage": "cutover"
+            }
+          ],
+          "started_ns": 1797052722231743340,
+          "finished_ns": 1797052722281846925
+        }
+      }
+    ],
+    "state": {
+      "bounds": "[)",
+      "migrated_at": "2026-12-12T05:18:42.277987+00:00",
+      "range_enforced": true,
+      "range_type": "int4range",
+      "read_cutover": true
+    }
+  }
+}

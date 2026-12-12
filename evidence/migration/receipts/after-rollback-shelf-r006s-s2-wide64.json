@@ -1,0 +1,20 @@
+{
+  "site": "flint",
+  "epoch": 1,
+  "action": "reserve",
+  "changes": [
+    {
+      "hi": 128,
+      "lo": 64,
+      "grip": "1cebb6ef63644292a5d34e46d395ab14",
+      "owner": "r006seed",
+      "phase": "held",
+      "deadline": 1797052648381,
+      "alignment": 64
+    }
+  ],
+  "request": "r006s-s2-wide64",
+  "sequence": 3,
+  "accepted_ms": 1797052528381,
+  "policy_revision": 1
+}

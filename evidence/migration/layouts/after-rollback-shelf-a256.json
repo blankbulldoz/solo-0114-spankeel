@@ -1,0 +1,64 @@
+{
+  "pool": "shelf",
+  "capacity": 4096,
+  "active": "flint",
+  "epoch": 3,
+  "policy": "address",
+  "settings_revision": 1,
+  "paused": false,
+  "alignment": 256,
+  "sequence": 1068,
+  "extents": [
+    {
+      "grip": "53264912aa8e4ca889ae6e8ef76206b5",
+      "owner": "r006seed",
+      "lo": 0,
+      "hi": 33,
+      "alignment": 1,
+      "deadline": 1797052648366,
+      "phase": "committed"
+    },
+    {
+      "grip": "1cebb6ef63644292a5d34e46d395ab14",
+      "owner": "r006seed",
+      "lo": 64,
+      "hi": 128,
+      "alignment": 64,
+      "deadline": 1797052648381,
+      "phase": "committed"
+    },
+    {
+      "grip": "4ea69d9c11ff4546b62be832314c6e78",
+      "owner": "r006seed",
+      "lo": 128,
+      "hi": 160,
+      "alignment": 32,
+      "deadline": 1797052648421,
+      "phase": "held"
+    },
+    {
+      "grip": "3380d4d7c4cb40c89e1a582f7528ed79",
+      "owner": "r006seed",
+      "lo": 160,
+      "hi": 192,
+      "alignment": 32,
+      "deadline": 1797052648429,
+      "phase": "committed"
+    }
+  ],
+  "gaps": [
+    {
+      "lo": 33,
+      "hi": 64,
+      "aligned_room": 0
+    },
+    {
+      "lo": 192,
+      "hi": 4096,
+      "aligned_room": 3840
+    }
+  ],
+  "free": 3935,
+  "largest_aligned": 3840,
+  "extent_digest": "e9f447325e319477deded2246380872177c7c34399027f776f44bc6265392023"
+}

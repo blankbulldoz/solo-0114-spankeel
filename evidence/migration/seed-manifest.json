@@ -1,0 +1,376 @@
+{
+  "created_ns": 1797052528636207255,
+  "owner": "r006seed",
+  "geometry": {
+    "short_hole": [
+      33,
+      64
+    ],
+    "short_hole_length": 31,
+    "endpoint_adjacent_pair": [
+      [
+        128,
+        160
+      ],
+      [
+        160,
+        192
+      ]
+    ],
+    "hole_aligned_room_at_64": 0
+  },
+  "required_states": [
+    "held: s3 [128,160)",
+    "committed: s1/s2/s4",
+    "released ids: s5 (released), s6 (cancelled->released)",
+    "old receipts: every deterministic request below"
+  ],
+  "operations": [
+    {
+      "op": "shelf.reserve s1 [0,33)",
+      "response": {
+        "request": "r006s-s1-left33",
+        "sequence": 1,
+        "epoch": 1,
+        "site": "flint",
+        "policy_revision": 1,
+        "action": "reserve",
+        "changes": [
+          {
+            "grip": "53264912aa8e4ca889ae6e8ef76206b5",
+            "owner": "r006seed",
+            "lo": 0,
+            "hi": 33,
+            "deadline": 1797052648366,
+            "alignment": 1,
+            "phase": "held"
+          }
+        ],
+        "accepted_ms": 1797052528366,
+        "repeated": false
+      },
+      "boundary": [
+        0,
+        33
+      ],
+      "expected": [
+        0,
+        33
+      ]
+    },
+    {
+      "op": "shelf.reserve s2 [64,128)",
+      "response": {
+        "request": "r006s-s2-wide64",
+        "sequence": 3,
+        "epoch": 1,
+        "site": "flint",
+        "policy_revision": 1,
+        "action": "reserve",
+        "changes": [
+          {
+            "grip": "1cebb6ef63644292a5d34e46d395ab14",
+            "owner": "r006seed",
+            "lo": 64,
+            "hi": 128,
+            "deadline": 1797052648381,
+            "alignment": 64,
+            "phase": "held"
+          }
+        ],
+        "accepted_ms": 1797052528381,
+        "repeated": false
+      },
+      "boundary": [
+        64,
+        128
+      ],
+      "expected": [
+        64,
+        128
+      ]
+    },
+    {
+      "op": "shelf.reserve s3 [128,160) HELD",
+      "response": {
+        "request": "r006s-s3-adja128",
+        "sequence": 5,
+        "epoch": 1,
+        "site": "flint",
+        "policy_revision": 1,
+        "action": "reserve",
+        "changes": [
+          {
+            "grip": "4ea69d9c11ff4546b62be832314c6e78",
+            "owner": "r006seed",
+            "lo": 128,
+            "hi": 160,
+            "deadline": 1797052648421,
+            "alignment": 32,
+            "phase": "held"
+          }
+        ],
+        "accepted_ms": 1797052528421,
+        "repeated": false
+      },
+      "boundary": [
+        128,
+        160
+      ],
+      "expected": [
+        128,
+        160
+      ]
+    },
+    {
+      "op": "shelf.reserve s4 [160,192) committed",
+      "response": {
+        "request": "r006s-s4-adjb160",
+        "sequence": 6,
+        "epoch": 1,
+        "site": "flint",
+        "policy_revision": 1,
+        "action": "reserve",
+        "changes": [
+          {
+            "grip": "3380d4d7c4cb40c89e1a582f7528ed79",
+            "owner": "r006seed",
+            "lo": 160,
+            "hi": 192,
+            "deadline": 1797052648429,
+            "alignment": 32,
+            "phase": "held"
+          }
+        ],
+        "accepted_ms": 1797052528429,
+        "repeated": false
+      },
+      "boundary": [
+        160,
+        192
+      ],
+      "expected": [
+        160,
+        192
+      ]
+    },
+    {
+      "op": "shelf.reserve s5 [192,209)",
+      "response": {
+        "request": "r006s-s5-ret17",
+        "sequence": 8,
+        "epoch": 1,
+        "site": "flint",
+        "policy_revision": 1,
+        "action": "reserve",
+        "changes": [
+          {
+            "grip": "4bc084aeef5d42ca961fbb3c10b05a87",
+            "owner": "r006seed",
+            "lo": 192,
+            "hi": 209,
+            "deadline": 1797052648445,
+            "alignment": 16,
+            "phase": "held"
+          }
+        ],
+        "accepted_ms": 1797052528445,
+        "repeated": false
+      },
+      "boundary": [
+        192,
+        209
+      ],
+      "expected": [
+        192,
+        209
+      ]
+    },
+    {
+      "op": "shelf.release s5 -> released id retained",
+      "response": {
+        "request": "r006s-s5-release",
+        "sequence": 10,
+        "epoch": 1,
+        "site": "flint",
+        "policy_revision": 1,
+        "action": "release",
+        "changes": [
+          {
+            "grip": "4bc084aeef5d42ca961fbb3c10b05a87",
+            "owner": "r006seed",
+            "lo": 192,
+            "hi": 209,
+            "alignment": 16,
+            "deadline": 1797052648445,
+            "phase": "released"
+          }
+        ],
+        "accepted_ms": 1797052528462,
+        "repeated": false
+      },
+      "boundary": [
+        192,
+        209
+      ],
+      "expected": null
+    },
+    {
+      "op": "shelf.reserve s6 [33,43) inside hole",
+      "response": {
+        "request": "r006s-s6-hole10",
+        "sequence": 11,
+        "epoch": 1,
+        "site": "flint",
+        "policy_revision": 1,
+        "action": "reserve",
+        "changes": [
+          {
+            "grip": "6eedc41d59274bb2b8d182d82ffaee1b",
+            "owner": "r006seed",
+            "lo": 33,
+            "hi": 43,
+            "deadline": 1797052648470,
+            "alignment": 1,
+            "phase": "held"
+          }
+        ],
+        "accepted_ms": 1797052528470,
+        "repeated": false
+      },
+      "boundary": [
+        33,
+        43
+      ],
+      "expected": [
+        33,
+        43
+      ]
+    },
+    {
+      "op": "shelf.cancel s6 -> released (historical id in hole)",
+      "response": {
+        "request": "r006s-s6-cancel",
+        "sequence": 12,
+        "epoch": 1,
+        "site": "flint",
+        "policy_revision": 1,
+        "action": "cancel",
+        "changes": [
+          {
+            "grip": "6eedc41d59274bb2b8d182d82ffaee1b",
+            "owner": "r006seed",
+            "lo": 33,
+            "hi": 43,
+            "alignment": 1,
+            "deadline": 1797052648470,
+            "phase": "released"
+          }
+        ],
+        "accepted_ms": 1797052528480,
+        "repeated": false
+      },
+      "boundary": [
+        33,
+        43
+      ],
+      "expected": null
+    },
+    {
+      "op": "deep.reserve d1 [0,64)",
+      "response": {
+        "request": "r006s-d1-d0",
+        "sequence": 1,
+        "epoch": 1,
+        "site": "mica",
+        "policy_revision": 1,
+        "action": "reserve",
+        "changes": [
+          {
+            "grip": "0b1a730819354bffa8f2643379b6aae8",
+            "owner": "r006seed",
+            "lo": 0,
+            "hi": 64,
+            "deadline": 1797052648492,
+            "alignment": 64,
+            "phase": "held"
+          }
+        ],
+        "accepted_ms": 1797052528492,
+        "repeated": false
+      },
+      "boundary": [
+        0,
+        64
+      ],
+      "expected": [
+        0,
+        64
+      ]
+    },
+    {
+      "op": "deep.reserve d2 [64,80) held",
+      "response": {
+        "request": "r006s-d2-d64",
+        "sequence": 3,
+        "epoch": 1,
+        "site": "mica",
+        "policy_revision": 1,
+        "action": "reserve",
+        "changes": [
+          {
+            "grip": "9f9ac2f1c3fa45bf8d7f147574299e0b",
+            "owner": "r006seed",
+            "lo": 64,
+            "hi": 80,
+            "deadline": 1797052648512,
+            "alignment": 16,
+            "phase": "held"
+          }
+        ],
+        "accepted_ms": 1797052528512,
+        "repeated": false
+      },
+      "boundary": [
+        64,
+        80
+      ],
+      "expected": [
+        64,
+        80
+      ]
+    },
+    {
+      "op": "deep.reserve d3 [80,96)",
+      "response": {
+        "request": "r006s-d3-d96",
+        "sequence": 4,
+        "epoch": 1,
+        "site": "mica",
+        "policy_revision": 1,
+        "action": "reserve",
+        "changes": [
+          {
+            "grip": "00a9b093155d40bbb3da7d1ccd5b0972",
+            "owner": "r006seed",
+            "lo": 80,
+            "hi": 96,
+            "deadline": 1797052648521,
+            "alignment": 16,
+            "phase": "held"
+          }
+        ],
+        "accepted_ms": 1797052528521,
+        "repeated": false
+      },
+      "boundary": [
+        80,
+        96
+      ],
+      "expected": [
+        80,
+        96
+      ]
+    }
+  ]
+}

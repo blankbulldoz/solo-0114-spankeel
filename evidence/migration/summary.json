@@ -1,0 +1,91 @@
+{
+  "verified_ns": 1797053093607800386,
+  "evidence_dir": "/workspace/evidence/migration",
+  "gates": {
+    "all_evidence_present": true,
+    "p99_within_250ms": true,
+    "zero_unexpected_write_failures": true,
+    "receipts_verifiable_both_sites": true,
+    "equivalence_identical": true,
+    "final_fully_migrated_phase_identical": true,
+    "range_native_semantics_proven": true,
+    "migration_idempotent_chain_untouched": true,
+    "both_sites_native_range": true
+  },
+  "overall_pass": true,
+  "p99_ms": 18.69,
+  "writes_total": 2454,
+  "migration": {
+    "flint": {
+      "span_type": "int4range",
+      "total_rows": 863,
+      "ranged_rows": 863,
+      "runs": 3
+    },
+    "mica": {
+      "span_type": "int4range",
+      "total_rows": 863,
+      "ranged_rows": 863,
+      "runs": 3
+    }
+  },
+  "idempotency": {
+    "flint": {
+      "site": "flint",
+      "run_a": "mig-run1-post",
+      "run_b": "mig-run2-post",
+      "checks": {
+        "journal_chain_identical": true,
+        "chain_digest_identical": true,
+        "tips_identical": true,
+        "extent_boundaries_identical": true,
+        "native_spans_identical": true,
+        "journal_count": [
+          2526,
+          2526
+        ],
+        "migration_rerun_rewrote_receipt_chain": false
+      },
+      "idempotent_without_chain_rewrite": true
+    },
+    "mica": {
+      "site": "mica",
+      "run_a": "mig-run1-post",
+      "run_b": "mig-run2-post",
+      "checks": {
+        "journal_chain_identical": true,
+        "chain_digest_identical": true,
+        "tips_identical": true,
+        "extent_boundaries_identical": true,
+        "native_spans_identical": true,
+        "journal_count": [
+          36,
+          36
+        ],
+        "migration_rerun_rewrote_receipt_chain": false
+      },
+      "idempotent_without_chain_rewrite": true
+    }
+  },
+  "presence": {
+    "seed-manifest.json": true,
+    "baseline-summary.json": true,
+    "battery-before.json": true,
+    "battery-after-new.json": true,
+    "battery-after-rollback.json": true,
+    "load-report.json": true,
+    "equivalence/battery-after-new.json": true,
+    "equivalence/battery-after-rollback.json": true,
+    "equivalence/layout-after-new.json": true,
+    "equivalence/layout-after-rollback.json": true,
+    "equivalence/receipts-after-new.json": true,
+    "equivalence/receipts-after-rollback.json": true,
+    "equivalence/chain-rerun-flint.json": true,
+    "equivalence/chain-rerun-mica.json": true,
+    "migration-flint-report.json": true,
+    "migration-mica-report.json": true,
+    "battery-final.json": true,
+    "equivalence/final-overall.json": true,
+    "range-semantics.json": true
+  }
+}

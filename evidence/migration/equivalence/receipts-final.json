@@ -1,0 +1,150 @@
+{
+  "phase": "final",
+  "old_receipts_item_by_item_identical": true,
+  "receipts": [
+    {
+      "request": "r006s-s1-left33",
+      "pool": "shelf",
+      "identical": true,
+      "sequence": 1,
+      "site": "flint",
+      "epoch": 1
+    },
+    {
+      "request": "r006s-s1-confirm",
+      "pool": "shelf",
+      "identical": true,
+      "sequence": 2,
+      "site": "flint",
+      "epoch": 1
+    },
+    {
+      "request": "r006s-s2-wide64",
+      "pool": "shelf",
+      "identical": true,
+      "sequence": 3,
+      "site": "flint",
+      "epoch": 1
+    },
+    {
+      "request": "r006s-s2-confirm",
+      "pool": "shelf",
+      "identical": true,
+      "sequence": 4,
+      "site": "flint",
+      "epoch": 1
+    },
+    {
+      "request": "r006s-s3-adja128",
+      "pool": "shelf",
+      "identical": true,
+      "sequence": 5,
+      "site": "flint",
+      "epoch": 1
+    },
+    {
+      "request": "r006s-s4-adjb160",
+      "pool": "shelf",
+      "identical": true,
+      "sequence": 6,
+      "site": "flint",
+      "epoch": 1
+    },
+    {
+      "request": "r006s-s4-confirm",
+      "pool": "shelf",
+      "identical": true,
+      "sequence": 7,
+      "site": "flint",
+      "epoch": 1
+    },
+    {
+      "request": "r006s-s5-ret17",
+      "pool": "shelf",
+      "identical": true,
+      "sequence": 8,
+      "site": "flint",
+      "epoch": 1
+    },
+    {
+      "request": "r006s-s5-confirm",
+      "pool": "shelf",
+      "identical": true,
+      "sequence": 9,
+      "site": "flint",
+      "epoch": 1
+    },
+    {
+      "request": "r006s-s5-release",
+      "pool": "shelf",
+      "identical": true,
+      "sequence": 10,
+      "site": "flint",
+      "epoch": 1
+    },
+    {
+      "request": "r006s-s6-hole10",
+      "pool": "shelf",
+      "identical": true,
+      "sequence": 11,
+      "site": "flint",
+      "epoch": 1
+    },
+    {
+      "request": "r006s-s6-cancel",
+      "pool": "shelf",
+      "identical": true,
+      "sequence": 12,
+      "site": "flint",
+      "epoch": 1
+    },
+    {
+      "request": "r006s-d1-d0",
+      "pool": "deep",
+      "identical": true,
+      "sequence": 1,
+      "site": "mica",
+      "epoch": 1
+    },
+    {
+      "request": "r006s-d1-confirm",
+      "pool": "deep",
+      "identical": true,
+      "sequence": 2,
+      "site": "mica",
+      "epoch": 1
+    },
+    {
+      "request": "r006s-d2-d64",
+      "pool": "deep",
+      "identical": true,
+      "sequence": 3,
+      "site": "mica",
+      "epoch": 1
+    },
+    {
+      "request": "r006s-d3-d96",
+      "pool": "deep",
+      "identical": true,
+      "sequence": 4,
+      "site": "mica",
+      "epoch": 1
+    },
+    {
+      "request": "r006s-d3-confirm",
+      "pool": "deep",
+      "identical": true,
+      "sequence": 5,
+      "site": "mica",
+      "epoch": 1
+    },
+    {
+      "request": "r006s-d3-release",
+      "pool": "deep",
+      "identical": true,
+      "sequence": 6,
+      "site": "mica",
+      "epoch": 1
+    }
+  ]
+}

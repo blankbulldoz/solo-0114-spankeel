@@ -46,4 +46,8 @@ KEEL_PORT=18115 docker compose -p spankeel-drill run --rm -T --no-deps driver
 
 驱动按顺序复核半开区段及对齐、持有期限、布局策略、镜像暂缓、双站追平、交接、回执重投及事件重放。六个并发客户端持续跨越设置发布和换站请求。JSON 输出包括最初请求的失败数、p99、切换窗口内请求数、确认代次分布及两站事件重算。负载演练的 p99 上限为 250 毫秒。三个步骤可用 `python -m keel.rehearsal lifecycle`、`placement` 或 `traffic` 单独运行。运行失败后应检查活动区段与暂停状态，或用另一个隔离环境重演。
 
+## 区间原生化迁移演练（r006）
+
+两站 `extents` 的 `[start,end)` 边界已提供逐步迁移到 PostgreSQL 原生 `int4range`（`span = int4range(lo,hi,'[)')`）的幂等方案：`sql/migration_range.sql` 与 `python -m keel.migrate --site {flint,mica,all}` 负责加列回填、同步触发器、边界一致性 CHECK 与活动区段部分 GiST 排他约束；`keel/extent_store.py` 按站点方言在读路径使用 `lower(span)/upper(span)`，HTTP 与回执仍为 `lo/hi` 半开契约。完整的“先升一站、旧站继续收镜像、持续写入下双换站、`[33,64)` 短孔与端点相接占用逐项一致、迁移幂等不重写回执链、6 客户端 p99≤250ms 且回执双站可复核”演练由 `python -m keel.migration_drill` 与 `python -m keel.range_evidence` 驱动，Docker 一键复现为 `KEEL_PORT=18114 scripts/migration_drill_compose.sh`。实测证据与逐项结论见 [MIGRATION_DRILL.md](MIGRATION_DRILL.md) 与 `evidence/migration/REPORT.md`（9 项闸门全部通过，p99=18.69ms）。
+
 自动化测试套件延后。详见 [PROJECT_SPEC.md](PROJECT_SPEC.md) 的持久化与部署边界。

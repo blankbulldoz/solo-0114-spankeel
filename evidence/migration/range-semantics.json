@@ -1,0 +1,332 @@
+{
+  "generated_ns": 1797052894844816829,
+  "sites": [
+    {
+      "site": "flint",
+      "span_type": "int4range",
+      "parity": {
+        "total": 863,
+        "ranged": 863,
+        "parity_ok": 863
+      },
+      "landmarks": [
+        {
+          "pool": "shelf",
+          "grip": "53264912aa8e4ca889ae6e8ef76206b5",
+          "lo": 0,
+          "hi": 33,
+          "phase": "committed",
+          "span": "[0,33)"
+        },
+        {
+          "pool": "shelf",
+          "grip": "6eedc41d59274bb2b8d182d82ffaee1b",
+          "lo": 33,
+          "hi": 43,
+          "phase": "released",
+          "span": "[33,43)"
+        },
+        {
+          "pool": "shelf",
+          "grip": "e122795429424626a8aa282af2c7d026",
+          "lo": 33,
+          "hi": 64,
+          "phase": "released",
+          "span": "[33,64)"
+        },
+        {
+          "pool": "shelf",
+          "grip": "6742f3be13d946bcbaefdb77af1b12b5",
+          "lo": 33,
+          "hi": 64,
+          "phase": "released",
+          "span": "[33,64)"
+        },
+        {
+          "pool": "shelf",
+          "grip": "b2512560f6194294a03c01285f50a1af",
+          "lo": 33,
+          "hi": 64,
+          "phase": "released",
+          "span": "[33,64)"
+        },
+        {
+          "pool": "shelf",
+          "grip": "f4e214a5b31f4a98ae5f447dc3db3b5d",
+          "lo": 33,
+          "hi": 64,
+          "phase": "released",
+          "span": "[33,64)"
+        },
+        {
+          "pool": "shelf",
+          "grip": "3a096ade988c4843b4e5887d9c26d4ee",
+          "lo": 48,
+          "hi": 64,
+          "phase": "released",
+          "span": "[48,64)"
+        },
+        {
+          "pool": "shelf",
+          "grip": "6d0e7e564ded412788d7d5fd64ab914c",
+          "lo": 48,
+          "hi": 64,
+          "phase": "released",
+          "span": "[48,64)"
+        },
+        {
+          "pool": "shelf",
+          "grip": "594c98732b4148058a67cef157942a23",
+          "lo": 48,
+          "hi": 64,
+          "phase": "released",
+          "span": "[48,64)"
+        },
+        {
+          "pool": "shelf",
+          "grip": "ec626a2764fb41cba1726fcd9fa5bbc7",
+          "lo": 48,
+          "hi": 64,
+          "phase": "released",
+          "span": "[48,64)"
+        },
+        {
+          "pool": "shelf",
+          "grip": "1cebb6ef63644292a5d34e46d395ab14",
+          "lo": 64,
+          "hi": 128,
+          "phase": "committed",
+          "span": "[64,128)"
+        },
+        {
+          "pool": "shelf",
+          "grip": "4ea69d9c11ff4546b62be832314c6e78",
+          "lo": 128,
+          "hi": 160,
+          "phase": "held",
+          "span": "[128,160)"
+        },
+        {
+          "pool": "shelf",
+          "grip": "3380d4d7c4cb40c89e1a582f7528ed79",
+          "lo": 160,
+          "hi": 192,
+          "phase": "committed",
+          "span": "[160,192)"
+        }
+      ],
+      "hole_touches_walls": [
+        {
+          "wall_lo": 0,
+          "wall_hi": 33,
+          "phase": "committed",
+          "overlaps_hole": false,
+          "adjacent_to_hole": true
+        },
+        {
+          "wall_lo": 64,
+          "wall_hi": 128,
+          "phase": "committed",
+          "overlaps_hole": false,
+          "adjacent_to_hole": true
+        }
+      ],
+      "adjacent_pair": {
+        "left_span": "[128,160)",
+        "right_span": "[160,192)",
+        "overlap": false,
+        "adjacent": true,
+        "left_in_block": true,
+        "right_in_block": true
+      },
+      "gist_indexes": [
+        "extents_live_no_overlap_excl"
+      ],
+      "overlap_probe": {
+        "attempted": "[10,20) held inside live [0,33)",
+        "rejected": true,
+        "sqlstate": "23P01",
+        "constraint": "extents_live_no_overlap_excl"
+      },
+      "adjacent_probe": {
+        "attempted": "[33,64) held adjacent to live [0,33) and [64,128)",
+        "accepted": true
+      },
+      "assertions": {
+        "span_type_int4range": true,
+        "all_rows_ranged_parity": true,
+        "hole_does_not_overlap_walls": true,
+        "hole_is_adjacent_to_both_walls": true,
+        "pair_disjoint_and_adjacent": true,
+        "gist_exclusion_index_present": true,
+        "overlapping_live_insert_rejected": true,
+        "adjacent_insert_accepted_then_rolled_back": true
+      },
+      "all_pass": true
+    },
+    {
+      "site": "mica",
+      "span_type": "int4range",
+      "parity": {
+        "total": 863,
+        "ranged": 863,
+        "parity_ok": 863
+      },
+      "landmarks": [
+        {
+          "pool": "shelf",
+          "grip": "53264912aa8e4ca889ae6e8ef76206b5",
+          "lo": 0,
+          "hi": 33,
+          "phase": "committed",
+          "span": "[0,33)"
+        },
+        {
+          "pool": "shelf",
+          "grip": "6eedc41d59274bb2b8d182d82ffaee1b",
+          "lo": 33,
+          "hi": 43,
+          "phase": "released",
+          "span": "[33,43)"
+        },
+        {
+          "pool": "shelf",
+          "grip": "e122795429424626a8aa282af2c7d026",
+          "lo": 33,
+          "hi": 64,
+          "phase": "released",
+          "span": "[33,64)"
+        },
+        {
+          "pool": "shelf",
+          "grip": "6742f3be13d946bcbaefdb77af1b12b5",
+          "lo": 33,
+          "hi": 64,
+          "phase": "released",
+          "span": "[33,64)"
+        },
+        {
+          "pool": "shelf",
+          "grip": "b2512560f6194294a03c01285f50a1af",
+          "lo": 33,
+          "hi": 64,
+          "phase": "released",
+          "span": "[33,64)"
+        },
+        {
+          "pool": "shelf",
+          "grip": "f4e214a5b31f4a98ae5f447dc3db3b5d",
+          "lo": 33,
+          "hi": 64,
+          "phase": "released",
+          "span": "[33,64)"
+        },
+        {
+          "pool": "shelf",
+          "grip": "3a096ade988c4843b4e5887d9c26d4ee",
+          "lo": 48,
+          "hi": 64,
+          "phase": "released",
+          "span": "[48,64)"
+        },
+        {
+          "pool": "shelf",
+          "grip": "6d0e7e564ded412788d7d5fd64ab914c",
+          "lo": 48,
+          "hi": 64,
+          "phase": "released",
+          "span": "[48,64)"
+        },
+        {
+          "pool": "shelf",
+          "grip": "ec626a2764fb41cba1726fcd9fa5bbc7",
+          "lo": 48,
+          "hi": 64,
+          "phase": "released",
+          "span": "[48,64)"
+        },
+        {
+          "pool": "shelf",
+          "grip": "594c98732b4148058a67cef157942a23",
+          "lo": 48,
+          "hi": 64,
+          "phase": "released",
+          "span": "[48,64)"
+        },
+        {
+          "pool": "shelf",
+          "grip": "1cebb6ef63644292a5d34e46d395ab14",
+          "lo": 64,
+          "hi": 128,
+          "phase": "committed",
+          "span": "[64,128)"
+        },
+        {
+          "pool": "shelf",
+          "grip": "4ea69d9c11ff4546b62be832314c6e78",
+          "lo": 128,
+          "hi": 160,
+          "phase": "held",
+          "span": "[128,160)"
+        },
+        {
+          "pool": "shelf",
+          "grip": "3380d4d7c4cb40c89e1a582f7528ed79",
+          "lo": 160,
+          "hi": 192,
+          "phase": "committed",
+          "span": "[160,192)"
+        }
+      ],
+      "hole_touches_walls": [
+        {
+          "wall_lo": 0,
+          "wall_hi": 33,
+          "phase": "committed",
+          "overlaps_hole": false,
+          "adjacent_to_hole": true
+        },
+        {
+          "wall_lo": 64,
+          "wall_hi": 128,
+          "phase": "committed",
+          "overlaps_hole": false,
+          "adjacent_to_hole": true
+        }
+      ],
+      "adjacent_pair": {
+        "left_span": "[128,160)",
+        "right_span": "[160,192)",
+        "overlap": false,
+        "adjacent": true,
+        "left_in_block": true,
+        "right_in_block": true
+      },
+      "gist_indexes": [
+        "extents_live_no_overlap_excl"
+      ],
+      "overlap_probe": {
+        "attempted": "[10,20) held inside live [0,33)",
+        "rejected": true,
+        "sqlstate": "23P01",
+        "constraint": "extents_live_no_overlap_excl"
+      },
+      "adjacent_probe": {
+        "attempted": "[33,64) held adjacent to live [0,33) and [64,128)",
+        "accepted": true
+      },
+      "assertions": {
+        "span_type_int4range": true,
+        "all_rows_ranged_parity": true,
+        "hole_does_not_overlap_walls": true,
+        "hole_is_adjacent_to_both_walls": true,
+        "pair_disjoint_and_adjacent": true,
+        "gist_exclusion_index_present": true,
+        "overlapping_live_insert_rejected": true,
+        "adjacent_insert_accepted_then_rolled_back": true
+      },
+      "all_pass": true
+    }
+  ],
+  "all_sites_pass": true
+}

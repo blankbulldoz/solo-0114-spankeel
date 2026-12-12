@@ -1,0 +1,1 @@
+{"workflow": "placement", "gaps": [{"lo": 0, "hi": 80, "aligned_room": 80}, {"lo": 96, "hi": 128, "aligned_room": 32}, {"lo": 160, "hi": 4096, "aligned_room": 3936}], "address_start": 0, "narrow_start": 96, "new_revision": 3}

@@ -1,0 +1,7 @@
+{
+  "phase": "after-rollback",
+  "all_identical": true,
+  "battery": true,
+  "layouts": true,
+  "receipts": true
+}

@@ -1,0 +1,64 @@
+{
+  "wave": "wave1",
+  "active_before": "flint",
+  "epoch_before": 1,
+  "switch": {
+    "from": "flint",
+    "active": "mica",
+    "epoch": 2,
+    "sequence": 138,
+    "number": 1,
+    "occurred": "2026-12-12T05:15:36.852906+00:00",
+    "client_start_ns": 1797052536850217101,
+    "client_end_ns": 1797052536855038029,
+    "server_marker_ns": 1797052536852905984,
+    "client_http_ms": 4.82
+  },
+  "samples_total": 1227,
+  "failures": 0,
+  "failure_details": [],
+  "latency_ms": {
+    "p50": 6.99,
+    "p95": 13.54,
+    "p99": 19.46,
+    "max": 36.37
+  },
+  "by_pool": {
+    "shelf": {
+      "writes": 498,
+      "p50_ms": 7.34,
+      "p95_ms": 14.88,
+      "p99_ms": 21.35,
+      "max_ms": 27.84
+    },
+    "deep": {
+      "writes": 729,
+      "p50_ms": 6.8,
+      "p95_ms": 12.0,
+      "p99_ms": 18.95,
+      "max_ms": 36.37
+    }
+  },
+  "epoch_distribution": {
+    "1": 837,
+    "2": 390
+  },
+  "shelf_epochs": [
+    1,
+    2
+  ],
+  "switch_windows": {
+    "shelf": {
+      "finished_before_marker": 108,
+      "started_after_marker": 390,
+      "in_flight_at_marker": 0,
+      "overlaps_switch_http_window": 0
+    },
+    "deep": {
+      "finished_before_marker": 150,
+      "started_after_marker": 579,
+      "in_flight_at_marker": 0,
+      "overlaps_switch_http_window": 0
+    }
+  }
+}

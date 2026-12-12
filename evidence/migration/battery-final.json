@@ -1,0 +1,206 @@
+{
+  "phase": "final",
+  "results": [
+    {
+      "label": "hole-exact-31",
+      "length": 31,
+      "alignment": 1,
+      "expect": [
+        33,
+        64
+      ],
+      "phase": "final",
+      "request": "r006p-final-00-hole-exact-31",
+      "http_status": 200,
+      "latency_ms": 11.264,
+      "boundary": [
+        33,
+        64
+      ],
+      "grip": "e122795429424626a8aa282af2c7d026",
+      "sequence": 1069,
+      "epoch": 3,
+      "cancel_http_status": 200
+    },
+    {
+      "label": "hole-too-small-32",
+      "length": 32,
+      "alignment": 1,
+      "expect": [
+        192,
+        224
+      ],
+      "phase": "final",
+      "request": "r006p-final-01-hole-too-small-32",
+      "http_status": 200,
+      "latency_ms": 7.828,
+      "boundary": [
+        192,
+        224
+      ],
+      "grip": "dff5bd89f284410da1312d25711114ff",
+      "sequence": 1071,
+      "epoch": 3,
+      "cancel_http_status": 200
+    },
+    {
+      "label": "hole-align64-blocked",
+      "length": 1,
+      "alignment": 64,
+      "expect": [
+        192,
+        193
+      ],
+      "phase": "final",
+      "request": "r006p-final-02-hole-align64-blocked",
+      "http_status": 200,
+      "latency_ms": 4.954,
+      "boundary": [
+        192,
+        193
+      ],
+      "grip": "6b1751bda5104051b2664d46ce7ef73d",
+      "sequence": 1073,
+      "epoch": 3,
+      "cancel_http_status": 200
+    },
+    {
+      "label": "align32-big-gap",
+      "length": 32,
+      "alignment": 32,
+      "expect": [
+        192,
+        224
+      ],
+      "phase": "final",
+      "request": "r006p-final-03-align32-big-gap",
+      "http_status": 200,
+      "latency_ms": 4.513,
+      "boundary": [
+        192,
+        224
+      ],
+      "grip": "adb83856b0144b12b8643c406c5a2ba7",
+      "sequence": 1075,
+      "epoch": 3,
+      "cancel_http_status": 200
+    },
+    {
+      "label": "hole-align16-slice",
+      "length": 16,
+      "alignment": 16,
+      "expect": [
+        48,
+        64
+      ],
+      "phase": "final",
+      "request": "r006p-final-04-hole-align16-slice",
+      "http_status": 200,
+      "latency_ms": 3.882,
+      "boundary": [
+        48,
+        64
+      ],
+      "grip": "ec626a2764fb41cba1726fcd9fa5bbc7",
+      "sequence": 1077,
+      "epoch": 3,
+      "cancel_http_status": 200
+    },
+    {
+      "label": "align16-17-skips-hole",
+      "length": 17,
+      "alignment": 16,
+      "expect": [
+        192,
+        209
+      ],
+      "phase": "final",
+      "request": "r006p-final-05-align16-17-skips-hole",
+      "http_status": 200,
+      "latency_ms": 4.512,
+      "boundary": [
+        192,
+        209
+      ],
+      "grip": "3d474b7530244a7698e76b885c698d52",
+      "sequence": 1079,
+      "epoch": 3,
+      "cancel_http_status": 200
+    },
+    {
+      "label": "align64-64-big",
+      "length": 64,
+      "alignment": 64,
+      "expect": [
+        192,
+        256
+      ],
+      "phase": "final",
+      "request": "r006p-final-06-align64-64-big",
+      "http_status": 200,
+      "latency_ms": 4.355,
+      "boundary": [
+        192,
+        256
+      ],
+      "grip": "3e2619c8ccac4cc9bdab95ddbb6c6161",
+      "sequence": 1081,
+      "epoch": 3,
+      "cancel_http_status": 200
+    },
+    {
+      "label": "big-gap-exact-3904",
+      "length": 3904,
+      "alignment": 1,
+      "expect": [
+        192,
+        4096
+      ],
+      "phase": "final",
+      "request": "r006p-final-07-big-gap-exact-3904",
+      "http_status": 200,
+      "latency_ms": 5.135,
+      "boundary": [
+        192,
+        4096
+      ],
+      "grip": "0b2d1c45eb7d4d34989c46c8eee9ddab",
+      "sequence": 1083,
+      "epoch": 3,
+      "cancel_http_status": 200
+    },
+    {
+      "label": "beyond-capacity-reject",
+      "length": 3905,
+      "alignment": 1,
+      "expect": null,
+      "phase": "final",
+      "request": "r006p-final-08-beyond-capacity-reject",
+      "http_status": 409,
+      "latency_ms": 1.42,
+      "error": "no_aligned_extent",
+      "expected_error": "no_aligned_extent"
+    },
+    {
+      "label": "align1024-jump",
+      "length": 1024,
+      "alignment": 1024,
+      "expect": [
+        1024,
+        2048
+      ],
+      "phase": "final",
+      "request": "r006p-final-09-align1024-jump",
+      "http_status": 200,
+      "latency_ms": 5.21,
+      "boundary": [
+        1024,
+        2048
+      ],
+      "grip": "b51b0837ae764cffa0510fb6fd115548",
+      "sequence": 1085,
+      "epoch": 3,
+      "cancel_http_status": 200
+    }
+  ]
+}

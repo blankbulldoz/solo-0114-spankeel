@@ -1,0 +1,68 @@
+x-db: &db
+  image: postgres:17-bookworm
+  environment:
+    POSTGRES_USER: keel
+    POSTGRES_PASSWORD: local-keel
+    POSTGRES_DB: keel
+  healthcheck:
+    test: [CMD-SHELL, 'pg_isready -U keel -d keel']
+    interval: 1s
+    timeout: 2s
+    retries: 30
+x-app: &app
+  build: .
+  image: spankeel:local
+  environment:
+    KEEL_CONTROL: postgresql://keel:local-keel@control/keel
+    KEEL_FLINT: postgresql://keel:local-keel@flint/keel
+    KEEL_MICA: postgresql://keel:local-keel@mica/keel
+    KEEL_REDIS: redis://bus:6379/0
+  depends_on:
+    control: {condition: service_healthy}
+    flint: {condition: service_healthy}
+    mica: {condition: service_healthy}
+    bus: {condition: service_healthy}
+services:
+  control:
+    <<: *db
+    volumes: [control-data:/var/lib/postgresql/data]
+  flint:
+    <<: *db
+    volumes: [flint-data:/var/lib/postgresql/data]
+  mica:
+    <<: *db
+    volumes: [mica-data:/var/lib/postgresql/data]
+  bus:
+    image: redis:7.4-bookworm
+    command: [redis-server, --appendonly, 'yes', --appendfsync, always]
+    volumes: [bus-data:/data]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 1s
+      timeout: 2s
+      retries: 30
+  gateway:
+    <<: *app
+    ports: ['127.0.0.1:${KEEL_PORT:-18114}:8080']
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2)"]
+      interval: 1s
+      timeout: 3s
+      retries: 25
+  mirror:
+    <<: *app
+    depends_on:
+      gateway: {condition: service_healthy}
+    command: [python, -m, keel.mirror]
+  driver:
+    <<: *app
+    profiles: [rehearsal]
+    depends_on:
+      gateway: {condition: service_healthy}
+      mirror: {condition: service_started}
+    command: [python, -m, keel.rehearsal, all]
+volumes:
+  control-data:
+  flint-data:
+  mica-data:
+  bus-data:

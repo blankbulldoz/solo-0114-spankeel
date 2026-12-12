@@ -1,0 +1,20 @@
+{
+  "site": "flint",
+  "epoch": 1,
+  "action": "release",
+  "changes": [
+    {
+      "hi": 209,
+      "lo": 192,
+      "grip": "4bc084aeef5d42ca961fbb3c10b05a87",
+      "owner": "r006seed",
+      "phase": "released",
+      "deadline": 1797052648445,
+      "alignment": 16
+    }
+  ],
+  "request": "r006s-s5-release",
+  "sequence": 10,
+  "accepted_ms": 1797052528462,
+  "policy_revision": 1
+}

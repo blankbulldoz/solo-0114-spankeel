@@ -1,0 +1,143 @@
+{
+  "session_ns": 1797052700116017708,
+  "clients": {
+    "shelf_lanes": 4,
+    "deep_lanes": 2
+  },
+  "writes_total": 2454,
+  "successful_writes": 2454,
+  "unexpected_failures": 0,
+  "p50_ms": 6.92,
+  "p95_ms": 13.16,
+  "p99_ms": 18.69,
+  "budget_ms": 250,
+  "p99_within_budget": true,
+  "wave1": {
+    "switch": {
+      "from": "flint",
+      "active": "mica",
+      "epoch": 2,
+      "sequence": 138,
+      "number": 1,
+      "occurred": "2026-12-12T05:15:36.852906+00:00",
+      "client_start_ns": 1797052536850217101,
+      "client_end_ns": 1797052536855038029,
+      "server_marker_ns": 1797052536852905984,
+      "client_http_ms": 4.82
+    },
+    "latency_p99_ms": 19.46,
+    "samples_total": 1227,
+    "failures": 0,
+    "shelf_epochs": [
+      1,
+      2
+    ],
+    "switch_windows": {
+      "shelf": {
+        "finished_before_marker": 108,
+        "started_after_marker": 390,
+        "in_flight_at_marker": 0,
+        "overlaps_switch_http_window": 0
+      },
+      "deep": {
+        "finished_before_marker": 150,
+        "started_after_marker": 579,
+        "in_flight_at_marker": 0,
+        "overlaps_switch_http_window": 0
+      }
+    }
+  },
+  "wave2": {
+    "switch": {
+      "from": "mica",
+      "active": "flint",
+      "epoch": 3,
+      "sequence": 654,
+      "number": 2,
+      "occurred": "2026-12-12T05:15:47.249021+00:00",
+      "client_start_ns": 1797052547247270304,
+      "client_end_ns": 1797052547251486481,
+      "server_marker_ns": 1797052547249020928,
+      "client_http_ms": 4.22
+    },
+    "latency_p99_ms": 17.57,
+    "samples_total": 1227,
+    "failures": 0,
+    "shelf_epochs": [
+      2,
+      3
+    ],
+    "switch_windows": {
+      "shelf": {
+        "finished_before_marker": 108,
+        "started_after_marker": 396,
+        "in_flight_at_marker": 0,
+        "overlaps_switch_http_window": 0
+      },
+      "deep": {
+        "finished_before_marker": 147,
+        "started_after_marker": 576,
+        "in_flight_at_marker": 0,
+        "overlaps_switch_http_window": 0
+      }
+    }
+  },
+  "equivalence": {
+    "after_new": {
+      "phase": "after-new",
+      "all_identical": true,
+      "battery": true,
+      "layouts": true,
+      "receipts": true
+    },
+    "after_rollback": {
+      "phase": "after-rollback",
+      "all_identical": true,
+      "battery": true,
+      "layouts": true,
+      "receipts": true
+    }
+  },
+  "receipt_crosscheck": {
+    "pools": {
+      "shelf": {
+        "load_receipts": 1002,
+        "chain_events_flint": 1068,
+        "chain_events_mica": 1068,
+        "missing_or_mismatched": [],
+        "both_sites_verifiable": true,
+        "reconcile": {
+          "events": 1068,
+          "accepted_checked": 1002,
+          "sequence_collisions": 0,
+          "lost_receipts": 0,
+          "overlapping_extents": 0,
+          "head": "088652b1430326bff21f38d75c0a408307e69d924d7af9632c2df232ea2bf955",
+          "accepted_by_epoch": {
+            "1": 108,
+            "2": 498,
+            "3": 396
+          }
+        }
+      },
+      "deep": {
+        "load_receipts": 1452,
+        "chain_events_flint": 1458,
+        "chain_events_mica": 1458,
+        "missing_or_mismatched": [],
+        "both_sites_verifiable": true,
+        "reconcile": {
+          "events": 1458,
+          "accepted_checked": 1452,
+          "sequence_collisions": 0,
+          "lost_receipts": 0,
+          "overlapping_extents": 0,
+          "head": "87e056fb16ba73f91d290f08c8d6ec1c042a4fb4c337779831afe4fafec58eed",
+          "accepted_by_epoch": {
+            "1": 1452
+          }
+        }
+      }
+    }
+  }
+}

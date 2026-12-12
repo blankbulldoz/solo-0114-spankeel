@@ -1,0 +1,18 @@
+{
+  "site": "flint",
+  "run_a": "mig-run1-post",
+  "run_b": "mig-run2-post",
+  "checks": {
+    "journal_chain_identical": true,
+    "chain_digest_identical": true,
+    "tips_identical": true,
+    "extent_boundaries_identical": true,
+    "native_spans_identical": true,
+    "journal_count": [
+      2526,
+      2526
+    ],
+    "migration_rerun_rewrote_receipt_chain": false
+  },
+  "idempotent_without_chain_rewrite": true
+}
