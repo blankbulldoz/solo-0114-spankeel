@@ -27,6 +27,11 @@ def change(pool: str, action: Literal['confirm', 'cancel', 'release'], args: con
     return perform(pool, action, args)
 
 
+@router.post('/relocations/{action}')
+def relocation(pool: str, action: Literal['begin', 'complete', 'cancel'], args: contracts.Relocation):
+    return perform(pool, f'relocate_{action}', args)
+
+
 @router.get('/layout')
 def layout(pool: str, alignment: int = Query(16, ge=1, le=1024)):
     if alignment & (alignment - 1):

@@ -1,10 +1,11 @@
 import time
 from uuid import uuid4
 
+from . import extent_store
 from .errors import Rejected
 from .geometry import gaps
 from .placement import choose
-from . import extent_store
+from .relocate import moving_grip
 
 
 def clock_ms():
@@ -19,9 +20,15 @@ def reserve(conn, state, payload, now):
              'phase': 'held'}]
 
 
-def transition(extent, owner, action, now):
+def transition(conn, pool, extent, owner, action, now, expected_lo=None):
     if extent['owner'] != owner:
         raise Rejected('wrong_owner')
+    if expected_lo is not None and extent['lo'] != expected_lo:
+        raise Rejected('address_mismatch', expected=expected_lo, actual=extent['lo'])
+    if extent['phase'] in ('held', 'committed') and extent_store.by_phase(
+            conn, pool, moving_grip(extent['grip']), 'moving') is not None:
+        # A relocation in transit occupies both addresses; the source grip is frozen.
+        raise Rejected('relocation_active')
     if action == 'confirm':
         if extent['phase'] != 'held':
             raise Rejected('invalid_phase', phase=extent['phase'])

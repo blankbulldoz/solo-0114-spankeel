@@ -154,6 +154,27 @@
       "verification": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal lifecycle"
     },
     {
+      "id": "relocate",
+      "name": "两步搬运已确认占用",
+      "entry": "POST /api/pools/{pool}/relocations/begin",
+      "module_ids": [
+        "http",
+        "hold",
+        "space",
+        "record",
+        "route",
+        "transport",
+        "load"
+      ],
+      "success": "搬运在途两处同时占用，确认后同一持有标识改指目标且源地址立即可复用",
+      "failure": "未完成搬运取消只归还目标，按源地址的过期归还收到 address_mismatch",
+      "steps": [
+        "从 POST /api/pools/{pool}/relocations/begin 进入并校验 64 对齐空闲目标",
+        "原持有人 complete 确认搬完或 cancel 放弃，事件随镜像链送达候补"
+      ],
+      "verification": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal relocation"
+    },
+    {
       "id": "sweep",
       "name": "回收超时暂留",
       "entry": "POST /api/pools/{pool}/sweep",

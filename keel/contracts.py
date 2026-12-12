@@ -31,6 +31,14 @@ class Change(Payload):
     request: Request
     owner: Request
     grip: Grip
+    lo: int | None = Field(default=None, ge=0)
+
+
+class Relocation(Payload):
+    request: Request
+    owner: Request
+    grip: Grip
+    target: int = Field(ge=0)
 
 
 class Sweep(Payload):

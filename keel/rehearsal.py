@@ -4,7 +4,8 @@ import json
 from . import traffic, workloads
 
 
-STEPS = {'lifecycle':workloads.lifecycle, 'placement':workloads.placement, 'traffic':traffic.run}
+STEPS = {'lifecycle':workloads.lifecycle, 'placement':workloads.placement,
+         'relocation':workloads.relocation, 'traffic':traffic.run}
 
 
 def main():

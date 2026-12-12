@@ -1,4 +1,4 @@
-from . import controls, extent_store, journal, lease
+from . import controls, extent_store, journal, lease, relocate
 from .db import databases
 from .errors import Rejected
 from .identity import fingerprint
@@ -10,7 +10,14 @@ def plan_changes(conn, state, action, payload, now):
         return lease.reserve(conn, state, payload, now)
     if action == 'sweep':
         return lease.expire(conn, pool, payload['limit'], now)
-    return [lease.transition(extent_store.one(conn, pool, payload['grip']), payload['owner'], action, now)]
+    if action == 'relocate_begin':
+        return relocate.begin(conn, state, payload, now)
+    if action == 'relocate_complete':
+        return relocate.finish(conn, pool, payload, now)
+    if action == 'relocate_cancel':
+        return relocate.cancel(conn, pool, payload, now)
+    return [lease.transition(conn, pool, extent_store.one(conn, pool, payload['grip']),
+                             payload['owner'], action, now, payload.get('lo'))]
 
 
 def write(pool, action, request, payload):

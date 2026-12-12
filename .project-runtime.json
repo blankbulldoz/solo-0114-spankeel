@@ -26,6 +26,10 @@
       "command": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal lifecycle"
     },
     {
+      "workflow_id": "relocate",
+      "command": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal relocation"
+    },
+    {
       "workflow_id": "sweep",
       "command": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal lifecycle"
     },

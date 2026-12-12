@@ -12,10 +12,10 @@ CREATE TABLE IF NOT EXISTS extents (
     hi BIGINT NOT NULL CHECK (hi > lo AND lo >= 0),
     alignment INTEGER NOT NULL CHECK (alignment > 0 AND lo % alignment = 0),
     deadline BIGINT NOT NULL,
-    phase TEXT NOT NULL CHECK (phase IN ('held','committed','released','expired')),
+    phase TEXT NOT NULL CHECK (phase IN ('held','committed','released','expired','moving')),
     PRIMARY KEY (pool, grip)
 );
-CREATE INDEX IF NOT EXISTS extents_live ON extents(pool, lo, hi) WHERE phase IN ('held','committed');
+CREATE INDEX IF NOT EXISTS extents_live ON extents(pool, lo, hi) WHERE phase IN ('held','committed','moving');
 CREATE INDEX IF NOT EXISTS extents_deadline ON extents(pool, deadline, grip) WHERE phase = 'held';
 CREATE TABLE IF NOT EXISTS journal (
     pool TEXT NOT NULL REFERENCES tips(pool),
@@ -31,3 +31,13 @@ CREATE TABLE IF NOT EXISTS journal (
 );
 CREATE INDEX IF NOT EXISTS journal_outbox ON journal(pool, sequence) WHERE NOT sent;
 INSERT INTO tips(pool) VALUES ('shelf'), ('deep') ON CONFLICT DO NOTHING;
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'extents_phase_check')
+       AND NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'extents_phase_check'
+                       AND pg_get_constraintdef(oid) LIKE '%moving%') THEN
+        ALTER TABLE extents DROP CONSTRAINT extents_phase_check;
+        ALTER TABLE extents ADD CONSTRAINT extents_phase_check
+            CHECK (phase IN ('held','committed','released','expired','moving'));
+    END IF;
+END $$;
