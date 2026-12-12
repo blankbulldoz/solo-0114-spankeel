@@ -3,8 +3,8 @@ from psycopg.types.json import Jsonb
 from .errors import Rejected
 
 
-def get(conn, pool, *, lock=False):
-    suffix = ' FOR UPDATE' if lock else ''
+def get(conn, pool, *, lock=False, nowait=False):
+    suffix = ' FOR UPDATE NOWAIT' if lock and nowait else ' FOR UPDATE' if lock else ''
     state = conn.execute('SELECT * FROM pools WHERE pool=%s' + suffix, (pool,)).fetchone()
     if state is None:
         raise Rejected('unknown_pool', 404)

@@ -33,6 +33,19 @@
           <label class="checkbox"><input type="checkbox" id="paused">暂缓镜像派送</label><div class="actions"><button type="submit" class="secondary">发布设置</button></div></form>
       </section>
     </div>
+    <section class="sheet" aria-label="换站预约">
+      <div class="section-heading"><div><h3>换站预约</h3><p id="booking-summary"></p></div><span id="booking-state" class="signal"></span></div>
+      <form id="booking">
+        <div class="booking-fields">
+          <label for="booking-note">事由</label><input id="booking-note" type="text" maxlength="120" placeholder="例如：值班收尾">
+          <label for="booking-after">最早开始（秒）</label><input id="booking-after" type="number" min="0" max="3600" value="0">
+          <label for="booking-deadline">截止时刻（秒后）</label><input id="booking-deadline" type="number" min="1" max="3600" value="30">
+        </div>
+        <p class="hint">预约期间仍可发布设置、核验与写入。两侧追平后按预约交权一次；到期、撤销或有人先手动换站时结束并记录原因。</p>
+        <div class="actions"><button id="booking-cancel" type="button" class="secondary">撤销预约</button><button id="booking-submit" type="submit">提交预约</button></div>
+      </form>
+      <div id="booking-card" class="booking-card" hidden></div>
+    </section>
     <section class="sheet"><div class="section-heading"><h3>交接记录</h3></div><ol id="logs" class="logs"></ol></section>
   </main>
 </body>

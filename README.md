@@ -35,6 +35,16 @@ docker compose up -d --build --wait --wait-timeout 45 gateway mirror
 
 网页显示双站确认编号、介质区段和最近操作。策略变更使用当前设置版本。镜像暂缓后当前站继续接受申请。恢复镜像后可以核验候补；切换使用当前路由代次，最多留 120 毫秒等待复制追平，候补不一致时返回 409。已确认的区段与暂留区段都随真实数据一起换站。`/api/pools/{pool}/replicas/{site}/events` 暴露有序持久事件供独立复核。
 
+## 换站预约
+
+值班员可以提交一笔带截止时刻的换站预约，期间照常暂缓、恢复、发布设置与写入，不必盯住两侧确认号。预约期间该池只允许一笔未结束的预约。
+
+```json
+{"request":"handover-01","note":"值班收尾","after_seconds":0,"deadline_seconds":30}
+```
+
+`POST /api/pools/{pool}/bookings` 在两侧追平后按预约代次交权一次，`GET /api/pools/{pool}/bookings/{n}` 与值班页显示是否已换成、当时两侧认可的确认号、交接记录号，以及结束原因。`POST /api/pools/{pool}/bookings/{n}/cancel` 撤销尚未结束的预约。截止时刻前未能追平则到期结束；撤销、到期或有人在预约生效前手动换站都只结束预约，不再改动代次。手动换站优先，旧预约以 `manual_switch` 结束。镜像暂缓时预约不会提前交权，恢复后由搬运进程在每批落地后检查一次；截止时刻仍按绝对时间计，暂缓期间到期同样结束预约。
+
 ## 容器演练
 
 在无活动区段的演练环境运行。有使用中的介质池时，可以用单独的 Compose 项目名和端口建立同构环境。
@@ -44,6 +54,6 @@ KEEL_PORT=18115 docker compose -p spankeel-drill up -d --wait --wait-timeout 45 
 KEEL_PORT=18115 docker compose -p spankeel-drill run --rm -T --no-deps driver
 ```
 
-驱动按顺序复核半开区段及对齐、持有期限、布局策略、镜像暂缓、双站追平、交接、回执重投及事件重放。六个并发客户端持续跨越设置发布和换站请求。JSON 输出包括最初请求的失败数、p99、切换窗口内请求数、确认代次分布及两站事件重算。负载演练的 p99 上限为 250 毫秒。三个步骤可用 `python -m keel.rehearsal lifecycle`、`placement` 或 `traffic` 单独运行。运行失败后应检查活动区段与暂停状态，或用另一个隔离环境重演。
+驱动按顺序复核半开区段及对齐、持有期限、布局策略、镜像暂缓、双站追平、交接、回执重投及事件重放。六个并发客户端持续跨越设置发布和换站请求。JSON 输出包括最初请求的失败数、p99、切换窗口内请求数、确认代次分布及两站事件重算。负载演练的 p99 上限为 250 毫秒。换站预约的两次持续写入演练用 `python -m keel.rehearsal booking` 单独运行：第一回在暂缓积压后恢复镜像，验证追平后预约只交权一次且交接记录与两侧认可的确认号一致；第二回在候补追平前撤销或让预约到期，验证补齐后也不改代次，并验证手动换站会结束旧预约。各步骤可用 `python -m keel.rehearsal lifecycle`、`placement`、`traffic` 或 `booking` 单独运行。运行失败后应检查活动区段与暂停状态，或用另一个隔离环境重演。
 
 自动化测试套件延后。详见 [PROJECT_SPEC.md](PROJECT_SPEC.md) 的持久化与部署边界。

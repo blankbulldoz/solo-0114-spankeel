@@ -64,6 +64,10 @@
     {
       "workflow_id": "layout",
       "command": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal lifecycle"
+    },
+    {
+      "workflow_id": "booking",
+      "command": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal booking"
     }
   ]
 }

@@ -49,6 +49,7 @@
         "keel/controls.py",
         "keel/settings.py",
         "keel/handoff.py",
+        "keel/bookings.py",
         "keel/config.py",
         "sql/control.sql"
       ]
@@ -82,6 +83,7 @@
         "web/geometry.js",
         "web/http.js",
         "web/replicas.js",
+        "web/booking.js",
         "web/desk.js"
       ]
     },
@@ -93,7 +95,8 @@
         "keel/workloads.py",
         "keel/traffic.py",
         "keel/evidence.py",
-        "keel/rehearsal.py"
+        "keel/rehearsal.py",
+        "keel/booking_drill.py"
       ]
     }
   ],
@@ -336,6 +339,26 @@
         "同一快照返回活动占用与每个间隙可容纳的尺寸"
       ],
       "verification": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal lifecycle"
+    },
+    {
+      "id": "booking",
+      "name": "按截止时刻预约换站",
+      "entry": "POST /api/pools/{pool}/bookings",
+      "module_ids": [
+        "http",
+        "route",
+        "read",
+        "transport",
+        "record",
+        "load"
+      ],
+      "success": "预约期间继续值守，两侧追平后按预约代次交权一次并记录两侧认可的确认号",
+      "failure": "撤销、到期或手动换站先发生时不改代次并说明原因",
+      "steps": [
+        "从 POST /api/pools/{pool}/bookings 进入并读取相关池状态",
+        "以 GET /api/pools/{pool}/bookings/{number} 与值班页查看最终是否换成"
+      ],
+      "verification": "docker compose run --rm -T --no-deps driver python -m keel.rehearsal booking"
     }
   ],
   "complexity": {

@@ -9,7 +9,7 @@ from .evidence import reconcile
 from .workloads import convergence as converge, reserve, setting
 
 
-def lane(pool, worker, stop):
+def lane(pool, worker, stop, *, interval=None):
     base = f'/pools/{pool}'
     owner = token(f'writer-{worker}')
     samples = []
@@ -26,7 +26,8 @@ def lane(pool, worker, stop):
 
     # Stagger clients so a switch can land inside an active request window.
     stop.wait(worker * 0.013)
-    interval = 0.105 if pool == "shelf" else 0.008
+    if interval is None:
+        interval = 0.105 if pool == "shelf" else 0.008
     while not stop.is_set():
         held = send('reserve', {'length':11+worker,'alignment':16,'hold_seconds':30}, 'hold')
         grip = held['changes'][0]['grip']

@@ -1,13 +1,23 @@
-from . import controls, journal
+from . import bookings, controls, journal
 from .comparison import compare
-from .config import SITES
 from .db import databases
 
 
 def desk():
+    result = []
+    for state in control_states():
+        with databases.connection('control') as conn:
+            row = bookings.visible(conn, state['pool'])
+            history = controls.history(conn, state['pool'])
+        result.append({**state, **compare(state), 'operations': history,
+                       'booking': bookings.public(row) if row else None})
+    return result
+
+
+def control_states():
+    bookings.attempt_all()
     with databases.connection('control') as conn:
-        return [{**state, **compare(state), 'operations': controls.history(conn, state['pool'])}
-                for state in controls.pools(conn)]
+        return controls.pools(conn)
 
 
 def events(pool, site, after, limit):

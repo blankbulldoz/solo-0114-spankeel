@@ -1,4 +1,5 @@
 import {api} from './http.js';
+import {drawBooking} from './booking.js';
 import {drawLayout} from './geometry.js';
 import {drawReplicas, station} from './replicas.js';
 
@@ -21,6 +22,7 @@ async function refresh() {
   state = desks.find(item => item.pool === selected);
   drawLayout(layout);
   drawReplicas(state);
+  drawBooking(state);
   node('policy').value = state.policy;
   node('paused').checked = state.paused;
   node('revision').textContent = `当前版本 ${state.settings_revision}`;
@@ -40,6 +42,7 @@ for (const name of Object.keys(names)) node(name).onclick = () => run(async () =
   state = undefined;
   node('pool-name').textContent = names[pool];
   for (const item of Object.keys(names)) node(item).setAttribute('aria-pressed', item === pool);
+  node('booking-note').value = '';
   notice('');
   await refresh();
 });
@@ -55,6 +58,24 @@ node('switch').onclick = () => run(async () => {
   const result = await api(`/pools/${pool}/switch`, {epoch:state.epoch});
   await refresh();
   notice(`已交给${station[result.active]}，路由代次 ${result.epoch}。`);
+});
+node('booking').onsubmit = event => {
+  event.preventDefault();
+  run(async () => {
+    if (!state) return;
+    const result = await api(`/pools/${pool}/bookings`, {request:`book-${Date.now()}`,
+      note:node('booking-note').value, after_seconds:Number(node('booking-after').value),
+      deadline_seconds:Number(node('booking-deadline').value)});
+    await refresh();
+    notice(`已预约换站 #${result.booking}，截止 ${new Date(result.deadline).toLocaleString('zh-CN', {hour12:false})}。`);
+  });
+};
+node('booking-cancel').onclick = () => run(async () => {
+  if (!state?.booking) return;
+  const result = await api(`/pools/${pool}/bookings/${state.booking.booking}/cancel`,
+    {request:`unbook-${Date.now()}`, reason:'operator'});
+  await refresh();
+  notice(result.status === 'cancelled' ? `预约 #${result.booking} 已撤销。` : `预约 #${result.booking} 已是${result.status}，未再变更。`);
 });
 node('settings').onsubmit = event => {
   event.preventDefault();
