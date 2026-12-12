@@ -47,3 +47,17 @@ KEEL_PORT=18115 docker compose -p spankeel-drill run --rm -T --no-deps driver
 驱动按顺序复核半开区段及对齐、持有期限、布局策略、镜像暂缓、双站追平、交接、回执重投及事件重放。六个并发客户端持续跨越设置发布和换站请求。JSON 输出包括最初请求的失败数、p99、切换窗口内请求数、确认代次分布及两站事件重算。负载演练的 p99 上限为 250 毫秒。三个步骤可用 `python -m keel.rehearsal lifecycle`、`placement` 或 `traffic` 单独运行。运行失败后应检查活动区段与暂停状态，或用另一个隔离环境重演。
 
 自动化测试套件延后。详见 [PROJECT_SPEC.md](PROJECT_SPEC.md) 的持久化与部署边界。
+
+## 独立黑盒并发验证（`verify/`）
+
+`verify/` 是一套**不 import `keel.*`、仅用 Python 标准库**的独立验证交付物，从独立客户端容器（`verify/Dockerfile.client`）经故障代理对真实栈跑用例，并与 flint/mica 两站持久事件逐笔对账。一键复验：
+
+```sh
+./verify/run.sh          # 独立 Compose 项目 spankeel-verify，默认重置卷，末尾输出 VERIFICATION GATE: PASSED
+```
+
+覆盖：首个应答在代理处丢失→客户端 800ms 超时→同请求号同正文重投找回原回执（同序号/grip/地址）；旧凭证在地址复用后归还被 `409 invalid_phase` 拒绝、旧 owner 持新 grip 被 `409 wrong_owner` 拒绝；一次 `shelf` 层架换站（flint→mica，epoch 1→2）且换站窗口有写重叠、换站前后代次均有写入；`deep` 深槽 4 worker 与 shelf 3 worker 并发；采集开启时有效在线写 p99 远低于 250ms；120ms 传输延迟探针证明延迟不等于丢账。
+
+产物在 `verify/out/`：`evidence-clean.json` + `timeline.jsonl`/`timeline.md`（完整客户端时间线）+ `proxy-timeline.jsonl`（代理侧时间线）；两份同格式含错证据 `evidence-fault-wrongful-return.json`（误归还）与 `evidence-fault-missing-confirmed.json`（已确认回执漏入账）；`check-report-*.json` 是独立验证器 `keel_verify.check` 对干净/含错证据（在线两站与离线 truth 两种权威）的审计，分别给出第一个反例的请求号与地址；人读汇总见 `verify/out/VERIFICATION-REPORT.md`。格式、判据与分步命令见 [`verify/README.md`](verify/README.md)。
+
+本沙箱无 Docker 运行时，`verify/out/` 中随附的实跑证据由同一套 `keel_verify` 代码以独立进程对本机用户态启动的三台 PostgreSQL 15 与 Redis 7（二进制由 Debian 包解包，DSN/端口见 `verify/README.md` 的手动方式）执行，`execution.mode` 标记为 `native-process`；容器化入口 `verify/run.sh` 为等价的标准复验路径。

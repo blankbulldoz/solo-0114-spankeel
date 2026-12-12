@@ -1,0 +1,133 @@
+{
+  "checked_at": "2026-12-12T07:00:08.613656+00:00",
+  "contradiction_count": 1,
+  "contradictions": [
+    {
+      "class": "missing_confirmed_receipt",
+      "pool": "shelf",
+      "request": "rvcfb6150dcbfb-s5cfmNew",
+      "sequence": 5,
+      "origin_site": "flint",
+      "receipt_site": "flint",
+      "epoch": 1,
+      "addresses": [
+        [
+          0,
+          40
+        ]
+      ],
+      "address": [
+        0,
+        40
+      ],
+      "grips": [
+        "94cd4983a17d4a888c6bfb9af340e3be"
+      ],
+      "evidence_booked": false,
+      "evidence_index_equal": false
+    }
+  ],
+  "first_counterexamples": {
+    "missing_confirmed_receipt": {
+      "class": "missing_confirmed_receipt",
+      "pool": "shelf",
+      "request": "rvcfb6150dcbfb-s5cfmNew",
+      "sequence": 5,
+      "origin_site": "flint",
+      "receipt_site": "flint",
+      "epoch": 1,
+      "addresses": [
+        [
+          0,
+          40
+        ]
+      ],
+      "address": [
+        0,
+        40
+      ],
+      "grips": [
+        "94cd4983a17d4a888c6bfb9af340e3be"
+      ],
+      "evidence_booked": false,
+      "evidence_index_equal": false
+    }
+  },
+  "transport_correlation": [
+    {
+      "kind": "timeout_correlation",
+      "timeout_attempt": "A00002",
+      "request": "rvcfb6150dcbfb-s1lost",
+      "duration_ms": 802.386,
+      "transport_error": "TimeoutError: timed out",
+      "redelivery_attempt": "A00003",
+      "recovered": true,
+      "committed_in_stations": true
+    }
+  ],
+  "performance_recheck": {
+    "recomputed": {
+      "n": 2963,
+      "p99_ms": 17.465,
+      "max_ms": 32.321
+    },
+    "reported_worker_p99_ms": 17.465,
+    "budget_ms": 250.0,
+    "pass": true
+  },
+  "verdict": "fail",
+  "pass": false,
+  "checker": "keel_verify.check",
+  "evidence": "/workspace/verify/out/evidence-fault-missing-confirmed.json",
+  "authority": "live two-station journals via http://127.0.0.1:18114",
+  "authority_summary": {
+    "shelf": {
+      "histories_equal": true,
+      "chain_ok": true,
+      "flint_events": 813,
+      "mica_events": 813,
+      "receipts": 813
+    },
+    "deep": {
+      "histories_equal": true,
+      "chain_ok": true,
+      "flint_events": 2160,
+      "mica_events": 2160,
+      "receipts": 2160
+    }
+  },
+  "expectation": {
+    "manifest": "/workspace/verify/out/fixture-expect-missing-confirmed.json",
+    "expected_class": "missing_confirmed_receipt",
+    "expected_request": "rvcfb6150dcbfb-s5cfmNew",
+    "expected_address": [
+      0,
+      40
+    ],
+    "detected": {
+      "class": "missing_confirmed_receipt",
+      "pool": "shelf",
+      "request": "rvcfb6150dcbfb-s5cfmNew",
+      "sequence": 5,
+      "origin_site": "flint",
+      "receipt_site": "flint",
+      "epoch": 1,
+      "addresses": [
+        [
+          0,
+          40
+        ]
+      ],
+      "address": [
+        0,
+        40
+      ],
+      "grips": [
+        "94cd4983a17d4a888c6bfb9af340e3be"
+      ],
+      "evidence_booked": false,
+      "evidence_index_equal": false
+    },
+    "met": true
+  }
+}

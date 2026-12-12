@@ -1,0 +1,18 @@
+# Independent black-box verification client image.
+# Build context is the repository root (see verify/compose.verify.yml):
+#   docker compose -p spankeel-verify -f compose.yaml -f verify/compose.verify.yml build verifier
+# This image contains ONLY the stdlib-only verifier package; it does not import
+# or share code with the Spankeel application (`keel/`).
+FROM python:3.12-slim-bookworm
+
+WORKDIR /srv
+COPY verify/keel_verify /srv/keel_verify
+
+ENV PYTHONPATH=/srv \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    KEEL_VERIFY_OUT=/out
+
+# Default command runs the full legal + concurrency suite. Compose services and
+# `docker compose run ... <module>` override this for proxy/check/fixtures.
+CMD ["python", "-m", "keel_verify.runner", "--out", "/out"]

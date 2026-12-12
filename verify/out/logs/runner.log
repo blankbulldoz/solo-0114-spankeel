@@ -1,0 +1,36 @@
+[runner] run_id=rvcfb6150dcbfb mode=native-process write=http://127.0.0.1:18120 read=http://127.0.0.1:18114
+[CHECK-OK]   health gateway /health reports all databases ready
+[runner] shelf initial active=flint epoch=1 rev=1 policy=address seq=0 live=0
+[runner] deep initial active=mica epoch=1 rev=1 policy=address seq=0 live=0
+[CHECK-OK]   policy-address shelf policy pinned to address and mirror resumed
+[CHECK-OK]   core-gap a gap fitting length=40 alignment=16 exists
+[CHECK-OK]   proxy-arm fault rule armed: drop_response for rvcfb6150dcbfb-s1lost
+[CHECK-OK]   lost-send-timeout first send times out after response withheld by proxy
+[CHECK-OK]   lost-commit-durable the lost request is durably readable at the active station
+[CHECK-OK]   redeliver-recovers identical redelivery returns the original receipt (repeated=true)
+[CHECK-OK]   address-first first allocation lands at the predicted aligned address
+[CHECK-OK]   confirm-old original owner confirms the held extent
+[CHECK-OK]   release-old-legit original credential releases its own committed extent
+[CHECK-OK]   address-reuse the freed address is reallocated to a new credential
+[CHECK-OK]   confirm-new new credential confirms the reused address
+[CHECK-OK]   old-credential-rejected old grip return after reuse is rejected (invalid_phase, old record released)
+[CHECK-OK]   wrong-owner-rejected old owner cannot return the new credential's extent
+[CHECK-OK]   proxy-arm fault rule armed: delay_response for rvcfb6150dcbfb-s8delay
+[CHECK-OK]   delay-not-loss 120ms transport delay still yields the receipt
+[CHECK-OK]   delay-probe-cleanup delayed extent confirmed and released
+[CHECK-OK]   release-new-legit new credential releases the reused address
+[CHECK-OK]   converged-pre-switch both pools replicated before switch
+[CHECK-OK]   proxy-arm fault rule armed: delay_response for rvcfb6150dcbfb-switch-probe
+[CHECK-OK]   shelf-switch one online shelf switch flint -> mica epoch 1->2 (switch attempts=1)
+[CHECK-OK]   workers-clean all concurrent worker cycles completed without HTTP errors
+[CHECK-OK]   switch-window-overlap shelf write attempts overlap the successful switch window
+[CHECK-OK]   epoch-crossing-writes shelf writes observed under both pre and post switch epochs
+[CHECK-OK]   converged-post-traffic both stations converge after concurrency + switch
+[CHECK-OK]   receipt-after-switch original lost-case receipt remains served after switch with original site/sequence
+[CHECK-OK]   redeliver-cross-switch identical request after switch still returns the original receipt
+[CHECK-OK]   stale-epoch-switch-rejected switch with the pre-switch epoch is rejected
+[CHECK-OK]   ledger-shelf shelf: two station chains identical, hash chain valid, layout recomputes
+[CHECK-OK]   ledger-deep deep: two station chains identical, hash chain valid, layout recomputes
+[CHECK-OK]   p99-budget instrumented valid online write p99 <= 250ms with collection on
+[CHECK-OK]   proxy-correlation proxy independently records the dropped and delayed responses
+[runner] verdict=pass checks=32/32 out=/workspace/verify/out

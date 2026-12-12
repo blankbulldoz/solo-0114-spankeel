@@ -1,0 +1,82 @@
+# Independent verification overlay for the Spankeel stack.
+#
+# Used together with the repository-root compose.yaml:
+#   docker compose -p spankeel-verify \
+#     --project-directory <repo> \
+#     -f <repo>/compose.yaml -f <repo>/verify/compose.verify.yml ...
+#
+# It adds TWO independent client-side containers (neither is the app `driver`
+# profile):
+#   fault-proxy : scripted transport fault injection + proxy-side timeline
+#   verifier    : the black-box runner / fixture builder / evidence checker
+#
+# ${REPO_ROOT} is exported by verify/run.sh (the repository root).
+
+services:
+  fault-proxy:
+    build:
+      context: ${REPO_ROOT:?REPO_ROOT must be exported by verify/run.sh}
+      dockerfile: verify/Dockerfile.client
+    image: spankeel-verify-client:local
+    command:
+      - python
+      - -m
+      - keel_verify.proxy
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "18120"
+      - --upstream
+      - http://gateway:8080
+      - --log
+      - /out/proxy-timeline.jsonl
+    volumes:
+      - ${REPO_ROOT}/verify/out:/out
+    ports:
+      - "127.0.0.1:${VERIFY_PROXY_PORT:-18120}:18120"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:18120/__fault/state', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    depends_on:
+      gateway:
+        condition: service_healthy
+    networks: [default]
+    restart: "no"
+
+  verifier:
+    image: spankeel-verify-client:local
+    build:
+      context: ${REPO_ROOT:?REPO_ROOT must be exported by verify/run.sh}
+      dockerfile: verify/Dockerfile.client
+    command:
+      - python
+      - -m
+      - keel_verify.runner
+      - --out
+      - /out
+      - --mode
+      - independent-container
+      - --write-base
+      - http://fault-proxy:18120
+      - --read-base
+      - http://gateway:8080
+      - --proxy-control
+      - http://fault-proxy:18120
+      - --proxy-log
+      - /out/proxy-timeline.jsonl
+      - --duration-s
+      - "${VERIFY_DURATION:-12}"
+    environment:
+      KEEL_VERIFY_SHELF_INTERVAL: "${VERIFY_SHELF_INTERVAL:-0.12}"
+      KEEL_VERIFY_DEEP_INTERVAL: "${VERIFY_DEEP_INTERVAL:-0.05}"
+    volumes:
+      - ${REPO_ROOT}/verify/out:/out
+    depends_on:
+      fault-proxy:
+        condition: service_healthy
+      gateway:
+        condition: service_healthy
+    networks: [default]
+    restart: "no"

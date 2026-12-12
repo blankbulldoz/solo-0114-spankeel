@@ -1,0 +1,737 @@
+{
+  "run_id": "rvcfb6150dcbfb",
+  "verdict": {
+    "status": "pass",
+    "pass": true,
+    "failed_checks": [],
+    "finished_at": "2026-12-12T06:59:50.816206+00:00"
+  },
+  "checks": [
+    {
+      "id": "health",
+      "title": "gateway /health reports all databases ready",
+      "ok": true,
+      "detail": {
+        "ready": true
+      }
+    },
+    {
+      "id": "policy-address",
+      "title": "shelf policy pinned to address and mirror resumed",
+      "ok": true,
+      "detail": {
+        "revision": 2,
+        "policy": "address",
+        "paused": false,
+        "number": 1,
+        "occurred": "2026-12-12T06:59:37.302653+00:00"
+      }
+    },
+    {
+      "id": "core-gap",
+      "title": "a gap fitting length=40 alignment=16 exists",
+      "ok": true,
+      "detail": [
+        {
+          "lo": 0,
+          "hi": 4096,
+          "aligned_room": 4096
+        }
+      ]
+    },
+    {
+      "id": "proxy-arm",
+      "title": "fault rule armed: drop_response for rvcfb6150dcbfb-s1lost",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "rule": {
+          "match_request": "rvcfb6150dcbfb-s1lost",
+          "mode": "drop_response",
+          "hold_ms": 2800,
+          "once": true,
+          "rule_id": "Ra18189036d",
+          "armed_ns": 1797058777305475985,
+          "hits": 0,
+          "active": true
+        }
+      }
+    },
+    {
+      "id": "lost-send-timeout",
+      "title": "first send times out after response withheld by proxy",
+      "ok": true,
+      "detail": {
+        "outcome": "timeout",
+        "error_type": "TimeoutError",
+        "error": "TimeoutError: timed out"
+      }
+    },
+    {
+      "id": "lost-commit-durable",
+      "title": "the lost request is durably readable at the active station",
+      "ok": true,
+      "detail": {
+        "site": "flint",
+        "epoch": 1,
+        "action": "reserve",
+        "changes": [
+          {
+            "hi": 40,
+            "lo": 0,
+            "grip": "e0c7ce95f54045cc9ab570307ce8fa52",
+            "owner": "rvcfb6150dcbfb-oldA",
+            "phase": "held",
+            "deadline": 1797058897308,
+            "alignment": 16
+          }
+        ],
+        "request": "rvcfb6150dcbfb-s1lost",
+        "sequence": 1,
+        "accepted_ms": 1797058777308,
+        "policy_revision": 2
+      }
+    },
+    {
+      "id": "redeliver-recovers",
+      "title": "identical redelivery returns the original receipt (repeated=true)",
+      "ok": true,
+      "detail": {
+        "redeliver": {
+          "site": "flint",
+          "epoch": 1,
+          "action": "reserve",
+          "changes": [
+            {
+              "hi": 40,
+              "lo": 0,
+              "grip": "e0c7ce95f54045cc9ab570307ce8fa52",
+              "owner": "rvcfb6150dcbfb-oldA",
+              "phase": "held",
+              "deadline": 1797058897308,
+              "alignment": 16
+            }
+          ],
+          "request": "rvcfb6150dcbfb-s1lost",
+          "sequence": 1,
+          "accepted_ms": 1797058777308,
+          "policy_revision": 2,
+          "repeated": true
+        },
+        "server_receipt": {
+          "site": "flint",
+          "epoch": 1,
+          "action": "reserve",
+          "changes": [
+            {
+              "hi": 40,
+              "lo": 0,
+              "grip": "e0c7ce95f54045cc9ab570307ce8fa52",
+              "owner": "rvcfb6150dcbfb-oldA",
+              "phase": "held",
+              "deadline": 1797058897308,
+              "alignment": 16
+            }
+          ],
+          "request": "rvcfb6150dcbfb-s1lost",
+          "sequence": 1,
+          "accepted_ms": 1797058777308,
+          "policy_revision": 2
+        }
+      }
+    },
+    {
+      "id": "address-first",
+      "title": "first allocation lands at the predicted aligned address",
+      "ok": true,
+      "detail": {
+        "expected": [
+          0,
+          40
+        ],
+        "actual": [
+          0,
+          40
+        ]
+      }
+    },
+    {
+      "id": "confirm-old",
+      "title": "original owner confirms the held extent",
+      "ok": true,
+      "detail": {
+        "request": "rvcfb6150dcbfb-s2cfmOld",
+        "sequence": 2,
+        "epoch": 1,
+        "site": "flint",
+        "policy_revision": 2,
+        "action": "confirm",
+        "changes": [
+          {
+            "grip": "e0c7ce95f54045cc9ab570307ce8fa52",
+            "owner": "rvcfb6150dcbfb-oldA",
+            "lo": 0,
+            "hi": 40,
+            "alignment": 16,
+            "deadline": 1797058897308,
+            "phase": "committed"
+          }
+        ],
+        "accepted_ms": 1797058778114,
+        "repeated": false
+      }
+    },
+    {
+      "id": "release-old-legit",
+      "title": "original credential releases its own committed extent",
+      "ok": true,
+      "detail": {
+        "request": "rvcfb6150dcbfb-s3relOld",
+        "sequence": 3,
+        "epoch": 1,
+        "site": "flint",
+        "policy_revision": 2,
+        "action": "release",
+        "changes": [
+          {
+            "grip": "e0c7ce95f54045cc9ab570307ce8fa52",
+            "owner": "rvcfb6150dcbfb-oldA",
+            "lo": 0,
+            "hi": 40,
+            "alignment": 16,
+            "deadline": 1797058897308,
+            "phase": "released"
+          }
+        ],
+        "accepted_ms": 1797058778118,
+        "repeated": false
+      }
+    },
+    {
+      "id": "address-reuse",
+      "title": "the freed address is reallocated to a new credential",
+      "ok": true,
+      "detail": {
+        "old": {
+          "grip": "e0c7ce95f54045cc9ab570307ce8fa52",
+          "addr": [
+            0,
+            40
+          ],
+          "owner": "rvcfb6150dcbfb-oldA"
+        },
+        "new": {
+          "grip": "94cd4983a17d4a888c6bfb9af340e3be",
+          "addr": [
+            0,
+            40
+          ],
+          "owner": "rvcfb6150dcbfb-newB"
+        }
+      }
+    },
+    {
+      "id": "confirm-new",
+      "title": "new credential confirms the reused address",
+      "ok": true,
+      "detail": {
+        "request": "rvcfb6150dcbfb-s5cfmNew",
+        "sequence": 5,
+        "epoch": 1,
+        "site": "flint",
+        "policy_revision": 2,
+        "action": "confirm",
+        "changes": [
+          {
+            "grip": "94cd4983a17d4a888c6bfb9af340e3be",
+            "owner": "rvcfb6150dcbfb-newB",
+            "lo": 0,
+            "hi": 40,
+            "alignment": 16,
+            "deadline": 1797058898123,
+            "phase": "committed"
+          }
+        ],
+        "accepted_ms": 1797058778127,
+        "repeated": false
+      }
+    },
+    {
+      "id": "old-credential-rejected",
+      "title": "old grip return after reuse is rejected (invalid_phase, old record released)",
+      "ok": true,
+      "detail": {
+        "status": 409,
+        "response": {
+          "error": "invalid_phase",
+          "phase": "released"
+        },
+        "request": "rvcfb6150dcbfb-s6badRet",
+        "address": [
+          0,
+          40
+        ],
+        "old_grip": "e0c7ce95f54045cc9ab570307ce8fa52",
+        "new_grip": "94cd4983a17d4a888c6bfb9af340e3be"
+      }
+    },
+    {
+      "id": "wrong-owner-rejected",
+      "title": "old owner cannot return the new credential's extent",
+      "ok": true,
+      "detail": {
+        "status": 409,
+        "response": {
+          "error": "wrong_owner"
+        },
+        "request": "rvcfb6150dcbfb-s7badOwn",
+        "address": [
+          0,
+          40
+        ]
+      }
+    },
+    {
+      "id": "proxy-arm",
+      "title": "fault rule armed: delay_response for rvcfb6150dcbfb-s8delay",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "rule": {
+          "match_request": "rvcfb6150dcbfb-s8delay",
+          "mode": "delay_response",
+          "delay_ms": 120,
+          "once": true,
+          "rule_id": "R47aacec03d",
+          "armed_ns": 1797058778136263095,
+          "hits": 0,
+          "active": true
+        }
+      }
+    },
+    {
+      "id": "delay-not-loss",
+      "title": "120ms transport delay still yields the receipt",
+      "ok": true,
+      "detail": {
+        "duration_ms": 125.589,
+        "receipt_seq": 6,
+        "address": [
+          48,
+          64
+        ]
+      }
+    },
+    {
+      "id": "delay-probe-cleanup",
+      "title": "delayed extent confirmed and released",
+      "ok": true,
+      "detail": {
+        "request": "rvcfb6150dcbfb-s10dRel",
+        "sequence": 8,
+        "epoch": 1,
+        "site": "flint",
+        "policy_revision": 2,
+        "action": "release",
+        "changes": [
+          {
+            "grip": "3396260c7a244e03b2bac016fe92273d",
+            "owner": "rvcfb6150dcbfb-delayOwn",
+            "lo": 48,
+            "hi": 64,
+            "alignment": 16,
+            "deadline": 1797058808138,
+            "phase": "released"
+          }
+        ],
+        "accepted_ms": 1797058778266,
+        "repeated": false
+      }
+    },
+    {
+      "id": "release-new-legit",
+      "title": "new credential releases the reused address",
+      "ok": true,
+      "detail": {
+        "request": "rvcfb6150dcbfb-s11relNew",
+        "sequence": 9,
+        "epoch": 1,
+        "site": "flint",
+        "policy_revision": 2,
+        "action": "release",
+        "changes": [
+          {
+            "grip": "94cd4983a17d4a888c6bfb9af340e3be",
+            "owner": "rvcfb6150dcbfb-newB",
+            "lo": 0,
+            "hi": 40,
+            "alignment": 16,
+            "deadline": 1797058898123,
+            "phase": "released"
+          }
+        ],
+        "accepted_ms": 1797058778268,
+        "repeated": false
+      }
+    },
+    {
+      "id": "converged-pre-switch",
+      "title": "both pools replicated before switch",
+      "ok": true,
+      "detail": {
+        "shelf": {
+          "flint": {
+            "sequence": 9,
+            "journal_digest": "e8d0635877422c8c628a10c787593f5e2962646533474a44cf331bfb4f7c33c3",
+            "replays": 0,
+            "extent_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "mica": {
+            "sequence": 9,
+            "journal_digest": "e8d0635877422c8c628a10c787593f5e2962646533474a44cf331bfb4f7c33c3",
+            "replays": 0,
+            "extent_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
+        },
+        "deep": {
+          "flint": {
+            "sequence": 0,
+            "journal_digest": "",
+            "replays": 0,
+            "extent_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "mica": {
+            "sequence": 0,
+            "journal_digest": "",
+            "replays": 0,
+            "extent_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
+        }
+      }
+    },
+    {
+      "id": "proxy-arm",
+      "title": "fault rule armed: delay_response for rvcfb6150dcbfb-switch-probe",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "rule": {
+          "match_request": "rvcfb6150dcbfb-switch-probe",
+          "mode": "delay_response",
+          "delay_ms": 600,
+          "once": true,
+          "rule_id": "R2ca46bf036",
+          "armed_ns": 1797058778440459586,
+          "hits": 0,
+          "active": true
+        }
+      }
+    },
+    {
+      "id": "shelf-switch",
+      "title": "one online shelf switch flint -> mica epoch 1->2 (switch attempts=1)",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "response": {
+          "from": "flint",
+          "active": "mica",
+          "epoch": 2,
+          "sequence": 37,
+          "number": 2,
+          "occurred": "2026-12-12T06:59:38.727991+00:00"
+        },
+        "attempts": 1,
+        "client_duration_ms": 108.473
+      }
+    },
+    {
+      "id": "workers-clean",
+      "title": "all concurrent worker cycles completed without HTTP errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "switch-window-overlap",
+      "title": "shelf write attempts overlap the successful switch window",
+      "ok": true,
+      "detail": {
+        "overlap_count": 3,
+        "rows": [
+          {
+            "attempt_id": "A00096",
+            "request": "rvcfb6150dcbfb-shelf-w1c0003-d",
+            "phase": "worker-release-shelf",
+            "started_ns": 1797058778617244836,
+            "ended_ns": 1797058778625924061,
+            "http_status": 200,
+            "perf_population": true
+          },
+          {
+            "attempt_id": "A00115",
+            "request": "rvcfb6150dcbfb-shelf-w0c0004-r",
+            "phase": "worker-reserve-shelf",
+            "started_ns": 1797058778720660633,
+            "ended_ns": 1797058778731122076,
+            "http_status": 200,
+            "perf_population": true
+          },
+          {
+            "attempt_id": "A00047",
+            "request": "rvcfb6150dcbfb-switch-probe",
+            "phase": "switch-overlap-probe",
+            "started_ns": 1797058778440837128,
+            "ended_ns": 1797058779044172936,
+            "http_status": 200,
+            "perf_population": false
+          }
+        ],
+        "switch_window_ns": [
+          1797058778621267344,
+          1797058778729740281
+        ]
+      }
+    },
+    {
+      "id": "epoch-crossing-writes",
+      "title": "shelf writes observed under both pre and post switch epochs",
+      "ok": true,
+      "detail": {
+        "epoch_counts": {
+          "1": 37,
+          "2": 776
+        },
+        "epoch0": 1
+      }
+    },
+    {
+      "id": "converged-post-traffic",
+      "title": "both stations converge after concurrency + switch",
+      "ok": true,
+      "detail": {
+        "shelf": {
+          "flint": {
+            "sequence": 813,
+            "journal_digest": "9b53b05a43309efccfe409cad33d0af8ba1d75ee5ed5d89d0baf91852c2a7aff",
+            "replays": 0,
+            "extent_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "mica": {
+            "sequence": 813,
+            "journal_digest": "9b53b05a43309efccfe409cad33d0af8ba1d75ee5ed5d89d0baf91852c2a7aff",
+            "replays": 0,
+            "extent_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
+        },
+        "deep": {
+          "flint": {
+            "sequence": 2160,
+            "journal_digest": "d7aa66e15ecc4bb80b5cadac45a7dc7fc33fc8779b642070636386e9f9222965",
+            "replays": 0,
+            "extent_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "mica": {
+            "sequence": 2160,
+            "journal_digest": "d7aa66e15ecc4bb80b5cadac45a7dc7fc33fc8779b642070636386e9f9222965",
+            "replays": 0,
+            "extent_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
+        }
+      }
+    },
+    {
+      "id": "receipt-after-switch",
+      "title": "original lost-case receipt remains served after switch with original site/sequence",
+      "ok": true,
+      "detail": {
+        "expected_site": "flint",
+        "receipt": {
+          "site": "flint",
+          "epoch": 1,
+          "action": "reserve",
+          "changes": [
+            {
+              "hi": 40,
+              "lo": 0,
+              "grip": "e0c7ce95f54045cc9ab570307ce8fa52",
+              "owner": "rvcfb6150dcbfb-oldA",
+              "phase": "held",
+              "deadline": 1797058897308,
+              "alignment": 16
+            }
+          ],
+          "request": "rvcfb6150dcbfb-s1lost",
+          "sequence": 1,
+          "accepted_ms": 1797058777308,
+          "policy_revision": 2
+        }
+      }
+    },
+    {
+      "id": "redeliver-cross-switch",
+      "title": "identical request after switch still returns the original receipt",
+      "ok": true,
+      "detail": {
+        "response": {
+          "site": "flint",
+          "epoch": 1,
+          "action": "reserve",
+          "changes": [
+            {
+              "hi": 40,
+              "lo": 0,
+              "grip": "e0c7ce95f54045cc9ab570307ce8fa52",
+              "owner": "rvcfb6150dcbfb-oldA",
+              "phase": "held",
+              "deadline": 1797058897308,
+              "alignment": 16
+            }
+          ],
+          "request": "rvcfb6150dcbfb-s1lost",
+          "sequence": 1,
+          "accepted_ms": 1797058777308,
+          "policy_revision": 2,
+          "repeated": true
+        }
+      }
+    },
+    {
+      "id": "stale-epoch-switch-rejected",
+      "title": "switch with the pre-switch epoch is rejected",
+      "ok": true,
+      "detail": {
+        "error": "epoch_changed",
+        "epoch": 2
+      }
+    },
+    {
+      "id": "ledger-shelf",
+      "title": "shelf: two station chains identical, hash chain valid, layout recomputes",
+      "ok": true,
+      "detail": {
+        "histories_equal": true,
+        "chain_problems": [],
+        "layout_diffs": [],
+        "events": 813
+      }
+    },
+    {
+      "id": "ledger-deep",
+      "title": "deep: two station chains identical, hash chain valid, layout recomputes",
+      "ok": true,
+      "detail": {
+        "histories_equal": true,
+        "chain_problems": [],
+        "layout_diffs": [],
+        "events": 2160
+      }
+    },
+    {
+      "id": "p99-budget",
+      "title": "instrumented valid online write p99 <= 250ms with collection on",
+      "ok": true,
+      "detail": {
+        "worker_p99_ms": 17.465,
+        "all_writes_p99_ms": 17.465,
+        "n_worker": 2961
+      }
+    },
+    {
+      "id": "proxy-correlation",
+      "title": "proxy independently records the dropped and delayed responses",
+      "ok": true,
+      "detail": {
+        "drops": [
+          {
+            "proxy_attempt_id": "A00002",
+            "client_attempt_id": "A00002",
+            "request": "rvcfb6150dcbfb-s1lost",
+            "hold_ms": 2800
+          }
+        ],
+        "delayed": 2
+      }
+    }
+  ],
+  "performance": {
+    "concurrency_workers": {
+      "population": "concurrency worker writes (shelf switch window + deep slots)",
+      "collection_enabled": true,
+      "budget_ms": 250.0,
+      "overall": {
+        "n": 2961,
+        "p50_ms": 4.041,
+        "p95_ms": 10.955,
+        "p99_ms": 17.465,
+        "max_ms": 32.321
+      },
+      "p99_pass": true
+    },
+    "all_instrumented_writes": {
+      "population": "instrumented successful media writes (reserve/confirm/release) on the recorded client path with timeline + proxy collection enabled",
+      "collection_enabled": true,
+      "budget_ms": 250.0,
+      "overall": {
+        "n": 2963,
+        "min_ms": 1.476,
+        "p50_ms": 4.041,
+        "p95_ms": 10.955,
+        "p99_ms": 17.465,
+        "max_ms": 32.321
+      },
+      "by_pool": {
+        "deep": {
+          "n": 2160,
+          "min_ms": 1.589,
+          "p50_ms": 4.133,
+          "p95_ms": 11.66,
+          "p99_ms": 18.019,
+          "max_ms": 32.321
+        },
+        "shelf": {
+          "n": 803,
+          "min_ms": 1.476,
+          "p50_ms": 3.764,
+          "p95_ms": 10.158,
+          "p99_ms": 15.384,
+          "max_ms": 19.941
+        }
+      },
+      "by_action": {
+        "confirm": {
+          "n": 988,
+          "min_ms": 1.476,
+          "p50_ms": 4.04,
+          "p95_ms": 11.661,
+          "p99_ms": 15.944,
+          "max_ms": 28.331
+        },
+        "release": {
+          "n": 988,
+          "min_ms": 1.589,
+          "p50_ms": 3.841,
+          "p95_ms": 9.489,
+          "p99_ms": 13.884,
+          "max_ms": 32.321
+        },
+        "reserve/sweep": {
+          "n": 987,
+          "min_ms": 1.8,
+          "p50_ms": 4.28,
+          "p95_ms": 12.215,
+          "p99_ms": 19.393,
+          "max_ms": 26.724
+        }
+      },
+      "p99_pass": true
+    }
+  },
+  "scenario_requests": {
+    "lost": "rvcfb6150dcbfb-s1lost"
+  },
+  "artifacts": [
+    "evidence-clean.json",
+    "timeline.jsonl",
+    "timeline.md"
+  ]
+}

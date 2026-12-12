@@ -1,0 +1,6 @@
+=== keel_verify.check :: evidence-clean.json
+authority: live two-station journals via http://127.0.0.1:18114
+verdict: pass | contradictions: 0
+TIMEOUT-CORR: request=rvcfb6150dcbfb-s1lost recovered=True committed=True
+P99 recheck: {'recomputed': {'n': 2963, 'p99_ms': 17.465, 'max_ms': 32.321}, 'reported_worker_p99_ms': 17.465, 'budget_ms': 250.0, 'pass': True}
+report written: /workspace/verify/out/check-report-clean.json
