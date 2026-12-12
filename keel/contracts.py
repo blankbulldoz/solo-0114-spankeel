@@ -33,6 +33,35 @@ class Change(Payload):
     grip: Grip
 
 
+class BookingOffer(Payload):
+    request: Request
+    owner: Request
+    length: int = Field(ge=1, le=8192)
+    alignment: int = Field(ge=1, le=1024)
+    hold_seconds: int = Field(ge=1, le=120)
+
+    @field_validator('alignment')
+    @classmethod
+    def power_of_two(cls, value):
+        if value & (value - 1):
+            raise ValueError('alignment must be a power of two')
+        return value
+
+
+class Shorten(Payload):
+    request: Request
+    owner: Request
+    grip: Grip
+    keep: int = Field(ge=1, le=8192)
+    booking: BookingOffer | None = None
+
+
+class Claim(Payload):
+    request: Request
+    owner: Request
+    booking: Request
+
+
 class Sweep(Payload):
     request: Request
     limit: int = Field(ge=1, le=64)

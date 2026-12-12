@@ -8,6 +8,10 @@ def plan_changes(conn, state, action, payload, now):
     pool = state['pool']
     if action == 'reserve':
         return lease.reserve(conn, state, payload, now)
+    if action == 'shorten':
+        return lease.shorten(conn, state, payload, now)
+    if action == 'claim':
+        return lease.claim(conn, state, payload, now)
     if action == 'sweep':
         return lease.expire(conn, pool, payload['limit'], now)
     return [lease.transition(extent_store.one(conn, pool, payload['grip']), payload['owner'], action, now)]

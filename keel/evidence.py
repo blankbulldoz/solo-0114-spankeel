@@ -22,7 +22,7 @@ def reconcile(base, capacity, accepted):
     left = chain(base, 'flint')
     right = chain(base, 'mica')
     assert left == right, 'replica histories differ'
-    occupied, seen, previous = {}, set(), ''
+    occupied, bookings, seen, previous = {}, {}, set(), ''
     receipts = {}
     for sequence, event in enumerate(left, 1):
         result = event['receipt']
@@ -33,16 +33,25 @@ def reconcile(base, capacity, accepted):
         seen.add(result['request'])
         receipts[result['request']] = result
         for extent in result['changes']:
+            if 'booking_id' in extent:
+                if extent['phase'] == 'booked':
+                    bookings[extent['booking_id']] = extent
+                else:
+                    bookings.pop(extent['booking_id'], None)
+                continue
             if extent['phase'] in ('expired', 'released'):
                 occupied.pop(extent['grip'])
             else:
                 assert extent['lo'] % extent['alignment'] == 0
                 occupied[extent['grip']] = extent
-        list(gaps(sorted(occupied.values(), key=lambda row: row['lo']), capacity))
+        # Re-derive the booking-protected tail ranges exactly as the active store does.
+        blocked = sorted([*occupied.values(), *bookings.values()], key=lambda row: row['lo'])
+        list(gaps(blocked, capacity))
     for row in accepted:
         assert receipts.get(row['request']) == {k:v for k,v in row.items() if k != 'repeated'}, row
     layout = expect(f'{base}/layout')
     assert list(sorted(occupied.values(), key=lambda row: row['lo'])) == layout['extents']
+    assert sorted(bookings.values(), key=lambda row: row['lo']) == layout['bookings']
     return {'events': len(left), 'accepted_checked':len(accepted), 'sequence_collisions':0,
             'lost_receipts':0, 'overlapping_extents':0, 'head':previous,
             'accepted_by_epoch':dict(Counter(row['epoch'] for row in accepted))}

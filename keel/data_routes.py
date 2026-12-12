@@ -27,6 +27,21 @@ def change(pool: str, action: Literal['confirm', 'cancel', 'release'], args: con
     return perform(pool, action, args)
 
 
+@router.post('/shorten')
+def shorten(pool: str, args: contracts.Shorten):
+    return perform(pool, 'shorten', args)
+
+
+@router.post('/claim')
+def claim(pool: str, args: contracts.Claim):
+    return perform(pool, 'claim', args)
+
+
+@router.get('/bookings/{request}')
+def booking(pool: str, request: str):
+    return views.booking(pool, request)
+
+
 @router.get('/layout')
 def layout(pool: str, alignment: int = Query(16, ge=1, le=1024)):
     if alignment & (alignment - 1):

@@ -1,10 +1,11 @@
 import argparse
 import json
 
-from . import traffic, workloads
+from . import handoffs, traffic, workloads
 
 
-STEPS = {'lifecycle':workloads.lifecycle, 'placement':workloads.placement, 'traffic':traffic.run}
+STEPS = {'lifecycle':workloads.lifecycle, 'placement':workloads.placement,
+         'handoffs':handoffs.run, 'traffic':traffic.run}
 
 
 def main():
